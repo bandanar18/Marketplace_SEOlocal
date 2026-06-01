@@ -1,0 +1,160 @@
+import { AgenciesService } from './agencies.service';
+export declare class AgenciesController {
+    private readonly agenciesService;
+    constructor(agenciesService: AgenciesService);
+    getAllAgencies(): Promise<({
+        gbpProfile: {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            state: string | null;
+            country: string | null;
+            agencyId: string;
+            businessName: string;
+            primaryPhone: string | null;
+            websiteUrl: string | null;
+            addressLine1: string | null;
+            city: string | null;
+            latitude: import("@prisma/client-runtime-utils").Decimal | null;
+            longitude: import("@prisma/client-runtime-utils").Decimal | null;
+            profileCompletionScore: import("@prisma/client-runtime-utils").Decimal | null;
+        } | null;
+        storefront: {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            seoTitle: string | null;
+            seoDescription: string | null;
+            publicTitle: string;
+            shortDescription: string | null;
+            longDescription: string | null;
+            ctaPrimaryLabel: string | null;
+            publicStatus: string;
+            jsonldEnabled: boolean;
+            agencyId: string;
+        } | null;
+    } & {
+        id: string;
+        isFeatured: boolean;
+        createdAt: Date;
+        updatedAt: Date;
+        partnerId: string;
+        agencySlug: string;
+        agencyName: string;
+        agencyDescription: string | null;
+        serviceAreaMode: string | null;
+        verificationStatus: string;
+        ratingAverage: import("@prisma/client-runtime-utils").Decimal;
+        ratingCount: number;
+        ownerUserId: string;
+    })[]>;
+    getFeaturedAgencies(): Promise<({
+        storefront: {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            seoTitle: string | null;
+            seoDescription: string | null;
+            publicTitle: string;
+            shortDescription: string | null;
+            longDescription: string | null;
+            ctaPrimaryLabel: string | null;
+            publicStatus: string;
+            jsonldEnabled: boolean;
+            agencyId: string;
+        } | null;
+    } & {
+        id: string;
+        isFeatured: boolean;
+        createdAt: Date;
+        updatedAt: Date;
+        partnerId: string;
+        agencySlug: string;
+        agencyName: string;
+        agencyDescription: string | null;
+        serviceAreaMode: string | null;
+        verificationStatus: string;
+        ratingAverage: import("@prisma/client-runtime-utils").Decimal;
+        ratingCount: number;
+        ownerUserId: string;
+    })[]>;
+    getAgencyBySlug(slug: string): Promise<{
+        gbpProfile: {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            state: string | null;
+            country: string | null;
+            agencyId: string;
+            businessName: string;
+            primaryPhone: string | null;
+            websiteUrl: string | null;
+            addressLine1: string | null;
+            city: string | null;
+            latitude: import("@prisma/client-runtime-utils").Decimal | null;
+            longitude: import("@prisma/client-runtime-utils").Decimal | null;
+            profileCompletionScore: import("@prisma/client-runtime-utils").Decimal | null;
+        } | null;
+        reviews: {
+            id: string;
+            isFeatured: boolean;
+            createdAt: Date;
+            updatedAt: Date;
+            agencyId: string;
+            title: string | null;
+            content: string;
+            authorName: string;
+            rating: number;
+            authorEmail: string | null;
+            isVerified: boolean;
+            moderationStatus: string;
+            agencyResponse: string | null;
+        }[];
+        servicePackages: {
+            id: string;
+            slug: string;
+            createdAt: Date;
+            updatedAt: Date;
+            recurringCycle: string | null;
+            shortDescription: string;
+            longDescription: string | null;
+            title: string;
+            price: import("@prisma/client-runtime-utils").Decimal;
+            currency: string;
+            duration: string | null;
+            isRecurring: boolean;
+            deliverables: import("@prisma/client/runtime/client").JsonValue | null;
+            status: string;
+            agencyProfileId: string;
+            templateId: string;
+        }[];
+        storefront: {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            seoTitle: string | null;
+            seoDescription: string | null;
+            publicTitle: string;
+            shortDescription: string | null;
+            longDescription: string | null;
+            ctaPrimaryLabel: string | null;
+            publicStatus: string;
+            jsonldEnabled: boolean;
+            agencyId: string;
+        } | null;
+    } & {
+        id: string;
+        isFeatured: boolean;
+        createdAt: Date;
+        updatedAt: Date;
+        partnerId: string;
+        agencySlug: string;
+        agencyName: string;
+        agencyDescription: string | null;
+        serviceAreaMode: string | null;
+        verificationStatus: string;
+        ratingAverage: import("@prisma/client-runtime-utils").Decimal;
+        ratingCount: number;
+        ownerUserId: string;
+    }>;
+}

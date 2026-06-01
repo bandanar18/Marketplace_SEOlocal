@@ -1,0 +1,22 @@
+{
+  "name": "marketplace-seo-local",
+  "version": "1.0.0",
+  "description": "Marketplace SaaS de Agencias de SEO Local",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace=apps/web",
+    "dev:api": "npm run start:dev --workspace=apps/api",
+    "dev": "concurrently \"npm run dev:web\" \"npm run dev:api\"",
+    "db:up": "docker-compose up -d postgres",
+    "db:migrate": "npm run migrate --workspace=apps/api",
+    "db:seed": "npm run seed --workspace=apps/api",
+    "db:setup": "npm run db:up && timeout 5 && npm run db:migrate && npm run db:seed"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.1"
+  }
+}

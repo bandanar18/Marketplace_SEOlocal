@@ -1,0 +1,502 @@
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "library"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model ResPartner {
+  id               String           @id @default(uuid()) @db.Uuid
+  name             String           @db.VarChar(255)
+  email            String?          @unique @db.VarChar(255)
+  phone            String?          @db.VarChar(50)
+  isCompany        Boolean          @default(false) @map("is_company")
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+  clientBusinesses ClientBusiness[]
+  agencyProfiles   AgencyProfile?
+  furRegistries    FurRegistry[]
+  orders           Order[]
+  users            ResUser[]
+
+  @@map("res_partner")
+}
+
+model ClientBusiness {
+  id         String      @id @default(uuid()) @db.Uuid
+  partnerId  String      @map("partner_id") @db.Uuid
+  name       String      @db.VarChar(255)
+  industry   String?     @db.VarChar(100)
+  city       String?     @db.VarChar(100)
+  state      String?     @db.VarChar(100)
+  address    String?     @db.VarChar(255)
+  phone      String?     @db.VarChar(50)
+  website    String?
+  gbpUrl     String?     @map("gbp_url")
+  active     Boolean     @default(true)
+  createdAt  DateTime    @default(now()) @map("created_at")
+  updatedAt  DateTime    @updatedAt @map("updated_at")
+  partner    ResPartner  @relation(fields: [partnerId], references: [id])
+  orderLines OrderLine[]
+
+  @@index([partnerId])
+  @@map("client_business")
+}
+
+model ResUser {
+  id            String          @id @default(uuid()) @db.Uuid
+  partnerId     String          @map("partner_id") @db.Uuid
+  login         String          @unique @db.VarChar(255)
+  passwordHash  String          @map("password_hash") @db.VarChar(255)
+  role          String          @default("client") @db.VarChar(50)
+  active        Boolean         @default(true)
+  createdAt     DateTime        @default(now()) @map("created_at")
+  updatedAt     DateTime        @updatedAt @map("updated_at")
+  ownedAgencies AgencyProfile[] @relation("AgencyOwner")
+  furRegistries FurRegistry[]
+  partner       ResPartner      @relation(fields: [partnerId], references: [id])
+
+  @@map("res_users")
+}
+
+model ResGroup {
+  id          String  @id @default(uuid()) @db.Uuid
+  name        String  @db.VarChar(100)
+  description String?
+
+  @@map("res_groups")
+}
+
+model AgencyProfile {
+  id                 String              @id @default(uuid()) @db.Uuid
+  partnerId          String              @unique @map("partner_id") @db.Uuid
+  ownerUserId        String              @map("owner_user_id") @db.Uuid
+  agencySlug         String              @unique @map("agency_slug") @db.VarChar(255)
+  agencyName         String              @map("agency_name") @db.VarChar(255)
+  agencyDescription  String?             @map("agency_description")
+  serviceAreaMode    String?             @map("service_area_mode") @db.VarChar(50)
+  verificationStatus String              @default("pending") @map("verification_status") @db.VarChar(50)
+  isFeatured         Boolean             @default(false) @map("is_featured")
+  ratingAverage      Decimal             @default(0.0) @map("rating_average") @db.Decimal(3, 2)
+  ratingCount        Int                 @default(0) @map("rating_count")
+  createdAt          DateTime            @default(now()) @map("created_at")
+  updatedAt          DateTime            @updatedAt @map("updated_at")
+  ownerUser          ResUser             @relation("AgencyOwner", fields: [ownerUserId], references: [id])
+  partner            ResPartner          @relation(fields: [partnerId], references: [id])
+  furRegistries      FurRegistry[]
+  gbpProfile         GBPProfile?
+  orderLines         OrderLine[]
+  reviews            MarketplaceReview[]
+  servicePackages    ServicePackage[]
+  storefront         Storefront?
+
+  @@index([agencySlug])
+  @@index([verificationStatus])
+  @@index([ratingAverage(sort: Desc)])
+  @@map("marketplace_agency_profile")
+}
+
+model Storefront {
+  id               String        @id @default(uuid()) @db.Uuid
+  agencyId         String        @unique @map("agency_id") @db.Uuid
+  publicTitle      String        @map("public_title") @db.VarChar(255)
+  shortDescription String?       @map("short_description")
+  longDescription  String?       @map("long_description")
+  ctaPrimaryLabel  String?       @map("cta_primary_label") @db.VarChar(100)
+  publicStatus     String        @default("draft") @map("public_status") @db.VarChar(50)
+  seoTitle         String?       @map("seo_title") @db.VarChar(255)
+  seoDescription   String?       @map("seo_description")
+  jsonldEnabled    Boolean       @default(false) @map("jsonld_enabled")
+  createdAt        DateTime      @default(now()) @map("created_at")
+  updatedAt        DateTime      @updatedAt @map("updated_at")
+  agency           AgencyProfile @relation(fields: [agencyId], references: [id])
+
+  @@map("marketplace_storefront")
+}
+
+model GBPProfile {
+  id                     String        @id @default(uuid()) @db.Uuid
+  agencyId               String        @unique @map("agency_id") @db.Uuid
+  businessName           String        @map("business_name") @db.VarChar(255)
+  primaryPhone           String?       @map("primary_phone") @db.VarChar(50)
+  websiteUrl             String?       @map("website_url")
+  addressLine1           String?       @map("address_line1") @db.VarChar(255)
+  city                   String?       @db.VarChar(100)
+  state                  String?       @db.VarChar(100)
+  country                String?       @db.VarChar(100)
+  latitude               Decimal?      @db.Decimal(10, 8)
+  longitude              Decimal?      @db.Decimal(11, 8)
+  profileCompletionScore Decimal?      @map("profile_completion_score") @db.Decimal(5, 2)
+  createdAt              DateTime      @default(now()) @map("created_at")
+  updatedAt              DateTime      @updatedAt @map("updated_at")
+  agency                 AgencyProfile @relation(fields: [agencyId], references: [id])
+
+  @@index([city, state])
+  @@map("marketplace_gbp_profile")
+}
+
+model FurRegistry {
+  id            String         @id @default(uuid()) @db.Uuid
+  furCode       String         @map("fur_code") @db.VarChar(100)
+  furType       String         @map("fur_type") @db.VarChar(100)
+  entityTable   String         @map("entity_table") @db.VarChar(100)
+  entityId      String         @map("entity_id") @db.VarChar(255)
+  ownerUserId   String?        @map("owner_user_id") @db.Uuid
+  partnerId     String?        @map("partner_id") @db.Uuid
+  agencyId      String?        @map("agency_id") @db.Uuid
+  status        String         @default("draft") @db.VarChar(50)
+  version       Int            @default(1)
+  jsonldPayload Json?          @map("jsonld_payload")
+  metadata      Json?
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+  agency        AgencyProfile? @relation(fields: [agencyId], references: [id])
+  ownerUser     ResUser?       @relation(fields: [ownerUserId], references: [id])
+  partner       ResPartner?    @relation(fields: [partnerId], references: [id])
+
+  @@index([furCode])
+  @@index([furType])
+  @@index([entityTable, entityId])
+  @@map("marketplace_fur_registry")
+}
+
+model ProductCategory {
+  id          String            @id @default(uuid()) @db.Uuid
+  name        String            @db.VarChar(255)
+  description String?
+  parentId    String?           @map("parent_id") @db.Uuid
+  active      Boolean           @default(true)
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @updatedAt @map("updated_at")
+  templates   ProductTemplate[]
+
+  @@map("product_category")
+}
+
+model ProductTemplate {
+  id          String           @id @default(uuid()) @db.Uuid
+  categoryId  String           @map("category_id") @db.Uuid
+  name        String           @db.VarChar(255)
+  type        String           @default("service") @db.VarChar(50)
+  description String?
+  listPrice   Decimal          @default(0.0) @map("list_price") @db.Decimal(10, 2)
+  active      Boolean          @default(true)
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+  packages    ServicePackage[]
+  category    ProductCategory  @relation(fields: [categoryId], references: [id])
+
+  @@map("product_template")
+}
+
+model ServicePackage {
+  id               String          @id @default(uuid()) @db.Uuid
+  agencyProfileId  String          @map("agency_profile_id") @db.Uuid
+  templateId       String          @map("template_id") @db.Uuid
+  title            String          @db.VarChar(255)
+  slug             String          @unique @db.VarChar(255)
+  shortDescription String          @map("short_description") @db.VarChar(500)
+  longDescription  String?         @map("long_description")
+  price            Decimal         @db.Decimal(10, 2)
+  currency         String          @default("USD") @db.VarChar(10)
+  duration         String?         @db.VarChar(100)
+  isRecurring      Boolean         @default(false) @map("is_recurring")
+  recurringCycle   String?         @map("recurring_cycle") @db.VarChar(50)
+  deliverables     Json?
+  status           String          @default("active") @db.VarChar(50)
+  createdAt        DateTime        @default(now()) @map("created_at")
+  updatedAt        DateTime        @updatedAt @map("updated_at")
+  orderLines       OrderLine[]
+  agencyProfile    AgencyProfile   @relation(fields: [agencyProfileId], references: [id])
+  template         ProductTemplate @relation(fields: [templateId], references: [id])
+
+  @@index([agencyProfileId])
+  @@index([status])
+  @@map("marketplace_service_package")
+}
+
+model Order {
+  id             String      @id @default(uuid()) @db.Uuid
+  partnerId      String      @map("partner_id") @db.Uuid
+  orderNumber    String      @unique @map("order_number") @db.VarChar(50)
+  status         String      @default("draft") @db.VarChar(50)
+  amountSubtotal Decimal     @default(0.0) @map("amount_subtotal") @db.Decimal(10, 2)
+  amountTax      Decimal     @default(0.0) @map("amount_tax") @db.Decimal(10, 2)
+  amountTotal    Decimal     @default(0.0) @map("amount_total") @db.Decimal(10, 2)
+  currency       String      @default("USD") @db.VarChar(10)
+  createdAt      DateTime    @default(now()) @map("created_at")
+  updatedAt      DateTime    @updatedAt @map("updated_at")
+  partner        ResPartner  @relation(fields: [partnerId], references: [id])
+  orderLines     OrderLine[]
+  payments       Payment[]
+
+  @@index([partnerId])
+  @@index([status])
+  @@map("marketplace_order")
+}
+
+model OrderLine {
+  id                    String          @id @default(uuid()) @db.Uuid
+  orderId               String          @map("order_id") @db.Uuid
+  servicePackageId      String?         @map("service_package_id") @db.Uuid
+  agencyProfileId       String          @map("agency_profile_id") @db.Uuid
+  productName           String          @map("product_name") @db.VarChar(255)
+  quantity              Int             @default(1)
+  priceUnit             Decimal         @map("price_unit") @db.Decimal(10, 2)
+  priceSubtotal         Decimal         @map("price_subtotal") @db.Decimal(10, 2)
+  status                String          @default("draft") @db.VarChar(50)
+  createdAt             DateTime        @default(now()) @map("created_at")
+  updatedAt             DateTime        @updatedAt @map("updated_at")
+  agencyNotes           String?         @map("agency_notes")
+  clientBusinessId      String?         @map("client_business_id") @db.Uuid
+  completedDeliverables Json?           @map("completed_deliverables")
+  deliverableLinks      Json?           @map("deliverable_links")
+  rejectionReason       String?         @map("rejection_reason")
+  agencyProfile         AgencyProfile   @relation(fields: [agencyProfileId], references: [id])
+  clientBusiness        ClientBusiness? @relation(fields: [clientBusinessId], references: [id])
+  order                 Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  servicePackage        ServicePackage? @relation(fields: [servicePackageId], references: [id])
+  updates               ServiceUpdate[]
+  deliverableResults    ServiceDeliverableResult[]
+
+  @@index([orderId])
+  @@index([agencyProfileId])
+  @@index([clientBusinessId])
+  @@map("marketplace_order_line")
+}
+
+model ServiceDeliverableResult {
+  id          String   @id @default(uuid()) @db.Uuid
+  orderLineId String   @map("order_line_id") @db.Uuid
+  type        String   @db.VarChar(100)   // nap_analysis_before | nap_analysis_after | posts_created | reviews_created | news_created | updates_created | backlinks_generated | citations_generated
+  status      String   @default("pending") @db.VarChar(50)  // pending | completed
+  data        Json?    @db.JsonB
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  orderLine   OrderLine @relation(fields: [orderLineId], references: [id], onDelete: Cascade)
+
+  @@map("service_deliverable_result")
+  @@index([orderLineId])
+}
+
+model ServiceUpdate {
+  id          String    @id @default(uuid()) @db.Uuid
+  orderLineId String    @map("order_line_id") @db.Uuid
+  authorRole  String    @map("author_role") @db.VarChar(50)
+  authorName  String    @map("author_name") @db.VarChar(255)
+  message     String
+  createdAt   DateTime  @default(now()) @map("created_at")
+  orderLine   OrderLine @relation(fields: [orderLineId], references: [id], onDelete: Cascade)
+
+  @@index([orderLineId])
+  @@map("service_update")
+}
+
+model Payment {
+  id            String   @id @default(uuid()) @db.Uuid
+  orderId       String   @map("order_id") @db.Uuid
+  transactionId String?  @map("transaction_id") @db.VarChar(255)
+  amount        Decimal  @db.Decimal(10, 2)
+  currency      String   @default("USD") @db.VarChar(10)
+  provider      String   @db.VarChar(50)
+  status        String   @default("pending") @db.VarChar(50)
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([status])
+  @@map("marketplace_payment")
+}
+
+model MarketplaceCategoryHighlight {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @db.VarChar(255)
+  slug        String   @unique @db.VarChar(255)
+  icon        String   @default("Tag") @db.VarChar(100)
+  description String?
+  sortOrder   Int      @default(0) @map("sort_order")
+  isFeatured  Boolean  @default(false) @map("is_featured")
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([sortOrder])
+  @@map("marketplace_category_highlight")
+}
+
+model MarketplaceHomeBanner {
+  id            String   @id @default(uuid()) @db.Uuid
+  message       String   @db.VarChar(500)
+  linkUrl       String?  @map("link_url") @db.VarChar(500)
+  linkLabel     String?  @map("link_label") @db.VarChar(100)
+  variant       String   @default("info") @db.VarChar(50)
+  targetProfile String   @default("all") @map("target_profile") @db.VarChar(50)
+  startDate     DateTime @map("start_date")
+  endDate       DateTime @map("end_date")
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@index([active, startDate, endDate])
+  @@map("marketplace_home_banner")
+}
+
+model MarketplaceHomeSection {
+  id         String   @id @default(uuid()) @db.Uuid
+  sectionKey String   @unique @map("section_key") @db.VarChar(100)
+  title      String   @db.VarChar(255)
+  subtitle   String?
+  sortOrder  Int      @default(0) @map("sort_order")
+  isVisible  Boolean  @default(true) @map("is_visible")
+  config     Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([sortOrder])
+  @@map("marketplace_home_section")
+}
+
+model MarketplacePromotion {
+  id            String   @id @default(uuid()) @db.Uuid
+  title         String   @db.VarChar(255)
+  description   String?
+  promotionType String   @map("promotion_type") @db.VarChar(50)
+  discountValue Decimal? @map("discount_value") @db.Decimal(10, 2)
+  originalPrice Decimal? @map("original_price") @db.Decimal(10, 2)
+  promoPrice    Decimal? @map("promo_price") @db.Decimal(10, 2)
+  couponCode    String?  @map("coupon_code") @db.VarChar(50)
+  agencyId      String?  @map("agency_id") @db.Uuid
+  categorySlug  String?  @map("category_slug") @db.VarChar(255)
+  citySlug      String?  @map("city_slug") @db.VarChar(255)
+  badgeLabel    String?  @map("badge_label") @db.VarChar(100)
+  startDate     DateTime @map("start_date")
+  endDate       DateTime @map("end_date")
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@index([active, startDate, endDate])
+  @@index([promotionType])
+  @@map("marketplace_promotion")
+}
+
+model MarketplaceCityLanding {
+  id             String   @id @default(uuid()) @db.Uuid
+  name           String   @db.VarChar(255)
+  slug           String   @unique @db.VarChar(255)
+  state          String?  @db.VarChar(100)
+  country        String   @default("US") @db.VarChar(100)
+  agencyCount    Int      @default(0) @map("agency_count")
+  description    String?
+  seoTitle       String?  @map("seo_title") @db.VarChar(255)
+  seoDescription String?  @map("seo_description")
+  isFeatured     Boolean  @default(false) @map("is_featured")
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@index([isFeatured])
+  @@map("marketplace_city_landing")
+}
+
+model MarketplaceIndustryLanding {
+  id             String   @id @default(uuid()) @db.Uuid
+  name           String   @db.VarChar(255)
+  slug           String   @unique @db.VarChar(255)
+  icon           String   @default("Briefcase") @db.VarChar(100)
+  agencyCount    Int      @default(0) @map("agency_count")
+  description    String?
+  seoTitle       String?  @map("seo_title") @db.VarChar(255)
+  seoDescription String?  @map("seo_description")
+  isFeatured     Boolean  @default(false) @map("is_featured")
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@index([isFeatured])
+  @@map("marketplace_industry_landing")
+}
+
+model MarketplaceSeoAuditLead {
+  id               String   @id @default(uuid()) @db.Uuid
+  businessName     String   @map("business_name") @db.VarChar(255)
+  city             String   @db.VarChar(255)
+  phone            String?  @db.VarChar(50)
+  website          String?
+  gbpUrl           String?  @map("gbp_url")
+  industry         String?  @db.VarChar(255)
+  email            String   @db.VarChar(255)
+  contactConsent   Boolean  @default(false) @map("contact_consent")
+  status           String   @default("new") @db.VarChar(50)
+  assignedAgencyId String?  @map("assigned_agency_id") @db.Uuid
+  notes            String?
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@index([email])
+  @@map("marketplace_seo_audit_lead")
+}
+
+model MarketplaceReview {
+  id               String        @id @default(uuid()) @db.Uuid
+  agencyId         String        @map("agency_id") @db.Uuid
+  authorName       String        @map("author_name") @db.VarChar(255)
+  authorEmail      String?       @map("author_email") @db.VarChar(255)
+  rating           Int           @default(5)
+  title            String?       @db.VarChar(255)
+  content          String
+  isVerified       Boolean       @default(false) @map("is_verified")
+  isFeatured       Boolean       @default(false) @map("is_featured")
+  moderationStatus String        @default("pending") @map("moderation_status") @db.VarChar(50)
+  agencyResponse   String?       @map("agency_response")
+  createdAt        DateTime      @default(now()) @map("created_at")
+  updatedAt        DateTime      @updatedAt @map("updated_at")
+  agency           AgencyProfile @relation(fields: [agencyId], references: [id])
+
+  @@index([agencyId])
+  @@index([isFeatured])
+  @@index([moderationStatus])
+  @@map("marketplace_review")
+}
+
+model MarketplaceBlogPost {
+  id             String    @id @default(uuid()) @db.Uuid
+  title          String    @db.VarChar(255)
+  slug           String    @unique @db.VarChar(255)
+  excerpt        String?   @db.VarChar(500)
+  content        String?
+  category       String    @default("guide") @db.VarChar(100)
+  authorName     String    @map("author_name") @db.VarChar(255)
+  imageUrl       String?   @map("image_url")
+  isFeatured     Boolean   @default(false) @map("is_featured")
+  publishedAt    DateTime? @map("published_at")
+  seoTitle       String?   @map("seo_title") @db.VarChar(255)
+  seoDescription String?   @map("seo_description")
+  status         String    @default("draft") @db.VarChar(50)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  @@index([status, publishedAt])
+  @@index([category])
+  @@map("marketplace_blog_post")
+}
+
+model MarketplaceFooterLink {
+  id         String   @id @default(uuid()) @db.Uuid
+  blockName  String   @map("block_name") @db.VarChar(100)
+  label      String   @db.VarChar(255)
+  url        String   @db.VarChar(500)
+  sortOrder  Int      @default(0) @map("sort_order")
+  isExternal Boolean  @default(false) @map("is_external")
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([blockName, sortOrder])
+  @@map("marketplace_footer_link")
+}

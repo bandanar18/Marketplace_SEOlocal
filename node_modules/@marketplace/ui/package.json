@@ -1,0 +1,17 @@
+{
+  "name": "@marketplace/ui",
+  "version": "1.0.0",
+  "description": "UI Components for Marketplace SEO Local",
+  "main": "index.ts",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "peerDependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  }
+}
