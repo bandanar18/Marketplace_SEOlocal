@@ -185,9 +185,47 @@ let AgencyDashboardService = class AgencyDashboardService {
             data: { data: data, status },
         });
     }
+    async uploadDeliverableFile(userId, deliverableId, file) {
+        const agency = await this.getAgencyByUser(userId);
+        const deliverable = await this.prisma.serviceDeliverableResult.findUnique({
+            where: { id: deliverableId },
+            include: { orderLine: true },
+        });
+        if (!deliverable)
+            throw new common_1.NotFoundException('Entregable no encontrado');
+        if (deliverable.orderLine.agencyProfileId !== agency.id)
+            throw new common_1.ForbiddenException();
+        if (!file)
+            throw new common_1.BadRequestException('No se recibió ningún archivo');
+        const relativePath = `/uploads/deliverables/${file.filename}`;
+        const baseUrl = process.env.API_URL ?? `http://localhost:${process.env.PORT ?? 3000}`;
+        const fileUrl = `${baseUrl}${relativePath}`;
+        const existingData = deliverable.data ?? {};
+        const updatedData = {
+            ...existingData,
+            fileName: file.originalname,
+            fileUrl,
+            fileSize: file.size,
+            mimeType: file.mimetype,
+        };
+        const updated = await this.prisma.serviceDeliverableResult.update({
+            where: { id: deliverableId },
+            data: { data: updatedData, status: 'in_progress' },
+        });
+        return {
+            fileName: file.originalname,
+            fileUrl,
+            fileSize: file.size,
+            mimeType: file.mimetype,
+            deliverable: updated,
+        };
+    }
     async acceptOrderLine(userId, orderLineId) {
         const agency = await this.getAgencyByUser(userId);
-        const line = await this.prisma.orderLine.findUnique({ where: { id: orderLineId } });
+        const line = await this.prisma.orderLine.findUnique({
+            where: { id: orderLineId },
+            include: { clientBusiness: true },
+        });
         if (!line)
             throw new common_1.NotFoundException('Línea de orden no encontrada');
         if (line.agencyProfileId !== agency.id)
@@ -202,6 +240,43 @@ let AgencyDashboardService = class AgencyDashboardService {
             where: { id: line.orderId },
             data: { status: 'pending_payment' },
         });
+        const existingMaster = await this.prisma.serviceDeliverableResult.findFirst({
+            where: { orderLineId, type: 'citation_master' },
+        });
+        if (!existingMaster) {
+            const b = line.clientBusiness;
+            const masterData = {
+                businessName: b?.name ?? '',
+                fullName: b?.name ?? '',
+                email: '',
+                address: b?.address ?? '',
+                city: b?.city ?? '',
+                state: b?.state ?? '',
+                zip: '',
+                website: b?.website ?? '',
+                phone: b?.phone ?? '',
+                gbpUrl: b?.gbpUrl ?? '',
+                category: b?.industry ?? '',
+                payments: '',
+                slogan: '',
+                initYear: '',
+                workHours: '',
+                shortDescription: '',
+                longDescription: '',
+                services: '',
+                serviceAreas: '',
+                keywords: '',
+                hashtags: '',
+                metaKeywords: '',
+                social: { facebook: '', x: '', tiktok: '', youtube: '', instagram: '', linkedin: '' },
+                reviews: '',
+                qanda: '',
+                news: '',
+            };
+            await this.prisma.serviceDeliverableResult.create({
+                data: { orderLineId, type: 'citation_master', status: 'pending', data: masterData },
+            });
+        }
         await this.prisma.serviceUpdate.create({
             data: {
                 orderLineId,

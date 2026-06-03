@@ -1,4 +1,5 @@
-import { Check, X, Clock } from 'lucide-react';
+import { useState } from 'react';
+import { Check, X, Clock, FileText, FileSpreadsheet, Image, Download, ExternalLink, ChevronDown } from 'lucide-react';
 import { DELIVERABLE_BY_KEY } from '../../lib/deliverables';
 import type { DeliverableType } from '../../lib/deliverables';
 
@@ -7,6 +8,24 @@ interface DeliverableResult {
   type: string;
   status: string;
   data: Record<string, any> | null;
+}
+
+// ── File helpers ──────────────────────────────────────────────────
+function getFileIcon(mimeType: string) {
+  if (mimeType?.includes('pdf'))
+    return <FileText className="w-10 h-10 text-error/60" />;
+  if (mimeType?.includes('spreadsheet') || mimeType?.includes('excel') || mimeType?.includes('csv'))
+    return <FileSpreadsheet className="w-10 h-10 text-verified-green/60" />;
+  if (mimeType?.includes('image'))
+    return <Image className="w-10 h-10 text-tertiary/60" />;
+  return <FileText className="w-10 h-10 text-primary/60" />;
+}
+
+function formatFileSize(bytes: number): string {
+  if (!bytes) return '';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 // ── NAP View ──────────────────────────────────────────────────────
@@ -151,13 +170,79 @@ function LinkListView({ data }: { data: Record<string, any> }) {
   );
 }
 
+// ── Audit Document View ───────────────────────────────────────────
+function AuditDocumentView({ data }: { data: Record<string, any> }) {
+  const fileName = data.fileName as string | undefined;
+  const fileUrl  = data.fileUrl  as string | undefined;
+  const fileSize = data.fileSize as number | undefined;
+  const mimeType = data.mimeType as string | undefined;
+  const notes    = data.notes    as string | undefined;
+
+  if (!fileName && !fileUrl) {
+    return (
+      <p className="text-xs text-text-muted italic">
+        La agencia aún no ha subido el documento de esta auditoría.
+      </p>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      {/* Document card */}
+      <div className="flex items-center gap-4 p-4 bg-surface-container rounded-xl border border-border-subtle">
+        <div className="shrink-0">
+          {getFileIcon(mimeType ?? '')}
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="font-semibold text-sm text-on-surface truncate">{fileName}</p>
+          {fileSize ? (
+            <p className="text-xs text-text-muted mt-0.5">{formatFileSize(fileSize)}</p>
+          ) : null}
+        </div>
+        {fileUrl && (
+          <div className="flex items-center gap-2 shrink-0">
+            <a
+              href={fileUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 text-xs font-semibold bg-primary text-on-primary px-3 py-1.5 rounded-lg hover:bg-primary-container transition-colors"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Descargar
+            </a>
+            <a
+              href={fileUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-1.5 text-text-muted hover:text-primary hover:bg-primary/10 rounded-lg transition-colors"
+              title="Abrir en nueva pestaña"
+            >
+              <ExternalLink className="w-4 h-4" />
+            </a>
+          </div>
+        )}
+      </div>
+
+      {/* Agency notes */}
+      {notes && (
+        <div className="bg-surface-container-lowest border border-border-subtle rounded-lg p-3">
+          <p className="text-xs font-semibold text-text-muted mb-1">Notas de la agencia</p>
+          <p className="text-xs text-on-surface whitespace-pre-line leading-relaxed">{notes}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Main ──────────────────────────────────────────────────────────
 export function DeliverableView({ deliverable }: { deliverable: DeliverableResult }) {
   const def = DELIVERABLE_BY_KEY[deliverable.type as DeliverableType];
   const data = (deliverable.data as Record<string, any>) ?? {};
   const isPending   = deliverable.status === 'pending';
   const isCompleted = deliverable.status === 'completed';
+  const [open, setOpen] = useState(false);
 
+  const isAudit = def?.isAudit === true;
   const isNap   = deliverable.type === 'nap_analysis_before' || deliverable.type === 'nap_analysis_after';
   const isLinks = deliverable.type === 'backlinks_generated' || deliverable.type === 'citations_generated';
 
@@ -168,29 +253,39 @@ export function DeliverableView({ deliverable }: { deliverable: DeliverableResul
       : 'bg-rating-gold/10 text-rating-gold border-rating-gold/20';
 
   return (
-    <div className="rounded-xl border border-border-subtle overflow-hidden">
-      <div className="flex items-center justify-between px-4 py-3 bg-surface-container border-b border-border-subtle">
-        <div className="flex items-center gap-2">
-          <span className="text-base">{def?.icon ?? '📦'}</span>
-          <span className="font-medium text-sm text-on-surface">{def?.label ?? deliverable.type}</span>
+    <div className="rounded-xl border border-border-subtle overflow-hidden self-start">
+      <button onClick={() => setOpen(o => !o)}
+        className="w-full flex items-center justify-between gap-2 px-3 py-3 bg-surface-container hover:bg-surface-container-high transition-colors text-left">
+        <div className="flex items-center gap-2 min-w-0">
+          <ChevronDown className={`w-4 h-4 text-text-muted shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+          <span className="text-base shrink-0">{def?.icon ?? '📦'}</span>
+          <span className="font-medium text-sm text-on-surface truncate">{def?.label ?? deliverable.type}</span>
+          {isAudit && open && (
+            <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full border border-primary/20 shrink-0">
+              Documento
+            </span>
+          )}
         </div>
-        <span className={`text-xs font-medium px-2 py-0.5 rounded-full border flex items-center gap-1 ${badgeCls}`}>
+        <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-full border flex items-center gap-1 shrink-0 ${badgeCls}`}>
           {isCompleted ? <Check className="w-3 h-3" /> : isPending ? <Clock className="w-3 h-3" /> : null}
-          {{ pending: 'Pendiente', in_progress: 'En progreso', completed: 'Completado' }[deliverable.status] ?? deliverable.status}
+          {{ pending: 'Pendiente', in_progress: 'En curso', completed: 'Listo' }[deliverable.status] ?? deliverable.status}
         </span>
-      </div>
+      </button>
 
-      <div className="p-4 bg-surface-container-lowest">
-        {isPending ? (
-          <p className="text-xs text-text-muted italic">La agencia aún no ha subido los resultados de este entregable.</p>
-        ) : (
-          <>
-            {isNap   && <NapView data={data} />}
-            {isLinks && <LinkListView data={data} />}
-            {!isNap && !isLinks && <ContentListView data={data} />}
-          </>
-        )}
-      </div>
+      {open && (
+        <div className="p-4 bg-surface-container-lowest border-t border-border-subtle">
+          {isPending && !isAudit ? (
+            <p className="text-xs text-text-muted italic">La agencia aún no ha subido los resultados de este entregable.</p>
+          ) : (
+            <>
+              {isAudit  && <AuditDocumentView data={data} />}
+              {!isAudit && isNap   && <NapView data={data} />}
+              {!isAudit && isLinks && <LinkListView data={data} />}
+              {!isAudit && !isNap && !isLinks && <ContentListView data={data} />}
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }

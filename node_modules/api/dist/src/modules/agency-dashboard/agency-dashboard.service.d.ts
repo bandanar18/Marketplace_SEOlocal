@@ -27,9 +27,9 @@ export declare class AgencyDashboardService {
             updatedAt: Date;
             seoTitle: string | null;
             seoDescription: string | null;
+            longDescription: string | null;
             publicTitle: string;
             shortDescription: string | null;
-            longDescription: string | null;
             ctaPrimaryLabel: string | null;
             publicStatus: string;
             jsonldEnabled: boolean;
@@ -71,9 +71,9 @@ export declare class AgencyDashboardService {
         updatedAt: Date;
         seoTitle: string | null;
         seoDescription: string | null;
+        longDescription: string | null;
         publicTitle: string;
         shortDescription: string | null;
-        longDescription: string | null;
         ctaPrimaryLabel: string | null;
         publicStatus: string;
         jsonldEnabled: boolean;
@@ -122,9 +122,9 @@ export declare class AgencyDashboardService {
         slug: string;
         createdAt: Date;
         updatedAt: Date;
+        longDescription: string | null;
         recurringCycle: string | null;
         shortDescription: string;
-        longDescription: string | null;
         title: string;
         price: import("@prisma/client-runtime-utils").Decimal;
         currency: string;
@@ -140,9 +140,9 @@ export declare class AgencyDashboardService {
         slug: string;
         createdAt: Date;
         updatedAt: Date;
+        longDescription: string | null;
         recurringCycle: string | null;
         shortDescription: string;
-        longDescription: string | null;
         title: string;
         price: import("@prisma/client-runtime-utils").Decimal;
         currency: string;
@@ -158,9 +158,9 @@ export declare class AgencyDashboardService {
         slug: string;
         createdAt: Date;
         updatedAt: Date;
+        longDescription: string | null;
         recurringCycle: string | null;
         shortDescription: string;
-        longDescription: string | null;
         title: string;
         price: import("@prisma/client-runtime-utils").Decimal;
         currency: string;
@@ -176,9 +176,9 @@ export declare class AgencyDashboardService {
         slug: string;
         createdAt: Date;
         updatedAt: Date;
+        longDescription: string | null;
         recurringCycle: string | null;
         shortDescription: string;
-        longDescription: string | null;
         title: string;
         price: import("@prisma/client-runtime-utils").Decimal;
         currency: string;
@@ -217,9 +217,9 @@ export declare class AgencyDashboardService {
             slug: string;
             createdAt: Date;
             updatedAt: Date;
+            longDescription: string | null;
             recurringCycle: string | null;
             shortDescription: string;
-            longDescription: string | null;
             title: string;
             price: import("@prisma/client-runtime-utils").Decimal;
             currency: string;
@@ -296,9 +296,9 @@ export declare class AgencyDashboardService {
             slug: string;
             createdAt: Date;
             updatedAt: Date;
+            longDescription: string | null;
             recurringCycle: string | null;
             shortDescription: string;
-            longDescription: string | null;
             title: string;
             price: import("@prisma/client-runtime-utils").Decimal;
             currency: string;
@@ -378,9 +378,9 @@ export declare class AgencyDashboardService {
             slug: string;
             createdAt: Date;
             updatedAt: Date;
+            longDescription: string | null;
             recurringCycle: string | null;
             shortDescription: string;
-            longDescription: string | null;
             title: string;
             price: import("@prisma/client-runtime-utils").Decimal;
             currency: string;
@@ -471,6 +471,21 @@ export declare class AgencyDashboardService {
         type: string;
         status: string;
         orderLineId: string;
+    }>;
+    uploadDeliverableFile(userId: string, deliverableId: string, file: Express.Multer.File): Promise<{
+        fileName: string;
+        fileUrl: string;
+        fileSize: number;
+        mimeType: string;
+        deliverable: {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            data: import("@prisma/client/runtime/client").JsonValue | null;
+            type: string;
+            status: string;
+            orderLineId: string;
+        };
     }>;
     acceptOrderLine(userId: string, orderLineId: string): Promise<{
         ok: boolean;

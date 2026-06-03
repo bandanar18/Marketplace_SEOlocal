@@ -224,6 +224,8 @@ export function AgencyServicesPage() {
                   <span className="ml-2 text-primary font-normal">({form.deliverables.length} seleccionados)</span>
                 )}
               </label>
+
+              {/* Analysis, Content, Off-Page */}
               {(['analysis', 'content', 'offpage'] as const).map(cat => {
                 const catLabel = { analysis: '🔍 Análisis', content: '📝 Contenido', offpage: '🔗 Off-Page' }[cat];
                 const defs = DELIVERABLE_DEFS.filter(d => d.category === cat);
@@ -261,6 +263,82 @@ export function AgencyServicesPage() {
                   </div>
                 );
               })}
+
+              {/* ── Auditorías y Documentos ───────────────────────── */}
+              {(() => {
+                const auditDefs = DELIVERABLE_DEFS.filter(d => d.category === 'audit');
+                const selectedAuditKeys = auditDefs.map(d => d.key);
+                const allSelected = selectedAuditKeys.every(k => form.deliverables.includes(k));
+                const someSelected = selectedAuditKeys.some(k => form.deliverables.includes(k));
+
+                const toggleAll = () => {
+                  if (allSelected) {
+                    // deselect all audits
+                    f('deliverables', form.deliverables.filter(k => !selectedAuditKeys.includes(k as any)));
+                  } else {
+                    // select all audits
+                    const withoutAudit = form.deliverables.filter(k => !selectedAuditKeys.includes(k as any));
+                    f('deliverables', [...withoutAudit, ...selectedAuditKeys]);
+                  }
+                };
+
+                return (
+                  <div className="mt-4 border-t border-border-subtle pt-4">
+                    {/* Section header with "Select all" */}
+                    <div className="flex items-center justify-between mb-2">
+                      <p className="text-xs font-semibold text-text-muted uppercase tracking-wider">
+                        📋 Auditorías y Documentos
+                      </p>
+                      <button
+                        type="button"
+                        onClick={toggleAll}
+                        className={`text-xs font-medium px-2.5 py-1 rounded-full border transition-colors ${
+                          allSelected
+                            ? 'bg-primary/10 text-primary border-primary/30 hover:bg-primary/20'
+                            : someSelected
+                              ? 'bg-surface-container text-text-muted border-border-subtle hover:border-primary/30'
+                              : 'bg-surface-container text-text-muted border-border-subtle hover:border-primary/30'
+                        }`}
+                      >
+                        {allSelected ? '✓ Todas seleccionadas' : 'Seleccionar todas'}
+                      </button>
+                    </div>
+
+                    <p className="text-xs text-text-muted mb-3">
+                      Cada auditoría seleccionada generará una tarjeta de carga de documento en el pedido.
+                    </p>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                      {auditDefs.map(def => {
+                        const checked = form.deliverables.includes(def.key);
+                        return (
+                          <label key={def.key}
+                            className={`flex items-start gap-3 p-2.5 rounded-lg border cursor-pointer transition-all ${
+                              checked
+                                ? 'bg-primary/5 border-primary/30'
+                                : 'border-border-subtle hover:border-primary/20 hover:bg-surface-container'
+                            }`}>
+                            <input type="checkbox" checked={checked}
+                              onChange={e => {
+                                const next = e.target.checked
+                                  ? [...form.deliverables, def.key]
+                                  : form.deliverables.filter(k => k !== def.key);
+                                f('deliverables', next);
+                              }}
+                              className="mt-0.5 accent-primary shrink-0" />
+                            <div className="min-w-0">
+                              <p className={`text-sm font-medium leading-snug ${checked ? 'text-primary' : 'text-on-surface'}`}>
+                                {def.icon} {def.label}
+                              </p>
+                              <p className="text-xs text-text-muted line-clamp-2 mt-0.5">{def.description}</p>
+                            </div>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
 
             <div className="flex gap-3 pt-1">

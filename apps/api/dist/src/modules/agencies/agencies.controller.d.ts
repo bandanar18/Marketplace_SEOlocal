@@ -25,9 +25,9 @@ export declare class AgenciesController {
             updatedAt: Date;
             seoTitle: string | null;
             seoDescription: string | null;
+            longDescription: string | null;
             publicTitle: string;
             shortDescription: string | null;
-            longDescription: string | null;
             ctaPrimaryLabel: string | null;
             publicStatus: string;
             jsonldEnabled: boolean;
@@ -55,9 +55,9 @@ export declare class AgenciesController {
             updatedAt: Date;
             seoTitle: string | null;
             seoDescription: string | null;
+            longDescription: string | null;
             publicTitle: string;
             shortDescription: string | null;
-            longDescription: string | null;
             ctaPrimaryLabel: string | null;
             publicStatus: string;
             jsonldEnabled: boolean;
@@ -115,9 +115,9 @@ export declare class AgenciesController {
             slug: string;
             createdAt: Date;
             updatedAt: Date;
+            longDescription: string | null;
             recurringCycle: string | null;
             shortDescription: string;
-            longDescription: string | null;
             title: string;
             price: import("@prisma/client-runtime-utils").Decimal;
             currency: string;
@@ -134,9 +134,9 @@ export declare class AgenciesController {
             updatedAt: Date;
             seoTitle: string | null;
             seoDescription: string | null;
+            longDescription: string | null;
             publicTitle: string;
             shortDescription: string | null;
-            longDescription: string | null;
             ctaPrimaryLabel: string | null;
             publicStatus: string;
             jsonldEnabled: boolean;

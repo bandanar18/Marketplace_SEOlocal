@@ -31,7 +31,7 @@ export function AgencyDashboardLayout() {
     <div className="min-h-screen bg-surface">
       {/* ── Top header ───────────────────────────────────────────── */}
       <header className="bg-surface-container-lowest border-b border-border-subtle sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
+        <div className="w-full px-4 sm:px-6 h-14 flex items-center justify-between">
           <NavLink to="/" className="flex items-center gap-2">
             <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary">
               <MapPin className="w-3.5 h-3.5 text-on-primary" />
@@ -51,7 +51,7 @@ export function AgencyDashboardLayout() {
       </header>
 
       {/* ── Body ─────────────────────────────────────────────────── */}
-      <div className="max-w-6xl mx-auto px-4 py-6 flex gap-6 pb-24 md:pb-6">
+      <div className="w-full px-4 sm:px-6 py-6 flex gap-6 pb-24 md:pb-6">
         {/* Desktop sidebar */}
         <aside className="w-52 shrink-0 hidden md:block">
           <nav className="space-y-0.5 sticky top-20">

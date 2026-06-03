@@ -8,6 +8,9 @@ import {
 } from 'lucide-react';
 import { useAuth, API_URL } from '../../../context/AuthContext';
 import { DeliverableForm } from '../../../components/deliverables/DeliverableForm';
+import { CitationMasterForm } from '../../../components/deliverables/CitationMaster';
+import { ContentMasterForm } from '../../../components/deliverables/ContentMaster';
+import { normalizeMaster } from '../../../lib/citationMaster';
 
 interface Update { id: string; authorRole: string; authorName: string; message: string; createdAt: string }
 interface OrderLine {
@@ -175,6 +178,11 @@ export function AgencyOrderDetailPage() {
   const statusBadge = STATUS_BADGE[line.status] || STATUS_BADGE.draft;
   const b = line.clientBusiness;
 
+  // Shared business data for content TXT generation comes from the citation master
+  const citationData = line.deliverableResults?.find(d => d.type === 'citation_master')?.data ?? null;
+  const business = normalizeMaster(citationData);
+  const CONTENT_TYPES = ['posts_created', 'news_created', 'updates_created', 'reviews_created'];
+
   return (
     <div className="space-y-5">
       {/* Breadcrumb */}
@@ -288,9 +296,15 @@ export function AgencyOrderDetailPage() {
                   {line.deliverableResults.filter(d => d.status === 'completed').length}/{line.deliverableResults.length} completados
                 </span>
               </div>
-              {token && line.deliverableResults.map(dr => (
-                <DeliverableForm key={dr.id} deliverable={dr} token={token} onSaved={load} />
-              ))}
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+                {token && line.deliverableResults.map(dr => (
+                  dr.type === 'citation_master'
+                    ? <CitationMasterForm key={dr.id} deliverable={dr} token={token} onSaved={load} />
+                    : CONTENT_TYPES.includes(dr.type)
+                      ? <ContentMasterForm key={dr.id} deliverable={dr} token={token} business={business} onSaved={load} />
+                      : <DeliverableForm key={dr.id} deliverable={dr} token={token} onSaved={load} />
+                ))}
+              </div>
             </div>
           )}
 

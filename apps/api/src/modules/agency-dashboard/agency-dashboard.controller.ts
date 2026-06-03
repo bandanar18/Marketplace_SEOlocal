@@ -9,7 +9,14 @@ import {
   Query,
   UseGuards,
   Request,
+  UseInterceptors,
+  UploadedFile,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { diskStorage } from 'multer';
+import * as path from 'path';
+import * as fs from 'fs';
+import { v4 as uuidv4 } from 'uuid';
 import { AgencyDashboardService } from './agency-dashboard.service';
 import {
   UpdateAgencyProfileDto,
@@ -104,6 +111,31 @@ export class AgencyDashboardController {
     @Body() body: { data: Record<string, unknown>; status: string },
   ) {
     return this.service.updateDeliverableResult(req.user.id, id, body.data, body.status);
+  }
+
+  @Post('deliverables/:id/upload')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: diskStorage({
+        destination: (req, file, cb) => {
+          const uploadDir = path.join(process.cwd(), 'uploads', 'deliverables');
+          if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
+          cb(null, uploadDir);
+        },
+        filename: (req, file, cb) => {
+          const ext = path.extname(file.originalname);
+          cb(null, `${uuidv4()}${ext}`);
+        },
+      }),
+      limits: { fileSize: 20 * 1024 * 1024 }, // 20 MB
+    }),
+  )
+  async uploadDeliverableFile(
+    @Request() req: any,
+    @Param('id') id: string,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    return this.service.uploadDeliverableFile(req.user.id, id, file);
   }
 
   @Post('orders/:lineId/accept')

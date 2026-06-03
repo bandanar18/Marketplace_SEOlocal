@@ -79,9 +79,9 @@ export declare class OrdersController {
                 slug: string;
                 createdAt: Date;
                 updatedAt: Date;
+                longDescription: string | null;
                 recurringCycle: string | null;
                 shortDescription: string;
-                longDescription: string | null;
                 title: string;
                 price: import("@prisma/client-runtime-utils").Decimal;
                 currency: string;
@@ -198,9 +198,9 @@ export declare class OrdersController {
                 slug: string;
                 createdAt: Date;
                 updatedAt: Date;
+                longDescription: string | null;
                 recurringCycle: string | null;
                 shortDescription: string;
-                longDescription: string | null;
                 title: string;
                 price: import("@prisma/client-runtime-utils").Decimal;
                 currency: string;

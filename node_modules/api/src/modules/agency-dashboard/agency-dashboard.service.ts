@@ -200,9 +200,56 @@ export class AgencyDashboardService {
     });
   }
 
+  async uploadDeliverableFile(
+    userId: string,
+    deliverableId: string,
+    file: Express.Multer.File,
+  ) {
+    const agency = await this.getAgencyByUser(userId);
+    const deliverable = await this.prisma.serviceDeliverableResult.findUnique({
+      where: { id: deliverableId },
+      include: { orderLine: true },
+    });
+    if (!deliverable) throw new NotFoundException('Entregable no encontrado');
+    if (deliverable.orderLine.agencyProfileId !== agency.id) throw new ForbiddenException();
+    if (!file) throw new BadRequestException('No se recibió ningún archivo');
+
+    // Build the public URL — served as static files from /uploads
+    const relativePath = `/uploads/deliverables/${file.filename}`;
+    const baseUrl = process.env.API_URL ?? `http://localhost:${process.env.PORT ?? 3000}`;
+    const fileUrl = `${baseUrl}${relativePath}`;
+
+    // Keep existing notes if any
+    const existingData = (deliverable.data as Record<string, unknown>) ?? {};
+
+    const updatedData = {
+      ...existingData,
+      fileName: file.originalname,
+      fileUrl,
+      fileSize: file.size,
+      mimeType: file.mimetype,
+    };
+
+    const updated = await this.prisma.serviceDeliverableResult.update({
+      where: { id: deliverableId },
+      data: { data: updatedData as any, status: 'in_progress' },
+    });
+
+    return {
+      fileName: file.originalname,
+      fileUrl,
+      fileSize: file.size,
+      mimeType: file.mimetype,
+      deliverable: updated,
+    };
+  }
+
   async acceptOrderLine(userId: string, orderLineId: string) {
     const agency = await this.getAgencyByUser(userId);
-    const line = await this.prisma.orderLine.findUnique({ where: { id: orderLineId } });
+    const line = await this.prisma.orderLine.findUnique({
+      where: { id: orderLineId },
+      include: { clientBusiness: true },
+    });
     if (!line) throw new NotFoundException('Línea de orden no encontrada');
     if (line.agencyProfileId !== agency.id) throw new ForbiddenException();
     if (line.status !== 'draft')
@@ -218,6 +265,47 @@ export class AgencyDashboardService {
       where: { id: line.orderId },
       data: { status: 'pending_payment' },
     });
+
+    // Auto-generate the Citation Master (TXT maestro) pre-filled with the
+    // client's business data. From this master the 3 citation variants
+    // (complete / partial / referential) are generated automatically.
+    const existingMaster = await this.prisma.serviceDeliverableResult.findFirst({
+      where: { orderLineId, type: 'citation_master' },
+    });
+    if (!existingMaster) {
+      const b = line.clientBusiness;
+      const masterData = {
+        businessName: b?.name ?? '',
+        fullName:     b?.name ?? '',
+        email:        '',
+        address:      b?.address ?? '',
+        city:         b?.city ?? '',
+        state:        b?.state ?? '',
+        zip:          '',
+        website:      b?.website ?? '',
+        phone:        b?.phone ?? '',
+        gbpUrl:       b?.gbpUrl ?? '',
+        category:     b?.industry ?? '',
+        payments:     '',
+        slogan:       '',
+        initYear:     '',
+        workHours:    '',
+        shortDescription: '',
+        longDescription:  '',
+        services:     '',
+        serviceAreas: '',
+        keywords:     '',
+        hashtags:     '',
+        metaKeywords: '',
+        social:       { facebook: '', x: '', tiktok: '', youtube: '', instagram: '', linkedin: '' },
+        reviews:      '',
+        qanda:        '',
+        news:         '',
+      };
+      await this.prisma.serviceDeliverableResult.create({
+        data: { orderLineId, type: 'citation_master', status: 'pending', data: masterData as any },
+      });
+    }
 
     // Notify client
     await this.prisma.serviceUpdate.create({

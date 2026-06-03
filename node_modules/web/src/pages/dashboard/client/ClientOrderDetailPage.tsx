@@ -7,6 +7,9 @@ import {
 } from 'lucide-react';
 import { useAuth, API_URL } from '../../../context/AuthContext';
 import { DeliverableView } from '../../../components/deliverables/DeliverableView';
+import { CitationMasterView } from '../../../components/deliverables/CitationMaster';
+import { ContentMasterView } from '../../../components/deliverables/ContentMaster';
+import { normalizeMaster } from '../../../lib/citationMaster';
 
 interface Update { id: string; authorRole: string; authorName: string; message: string; createdAt: string }
 interface OrderLine {
@@ -337,6 +340,9 @@ export function ClientOrderDetailPage() {
       {/* Order lines */}
       {order.orderLines.map(line => {
         const lineStatus = STATUS_LABEL[line.status] || STATUS_LABEL.draft;
+        const citationData = line.deliverableResults?.find(d => d.type === 'citation_master')?.data ?? null;
+        const business = normalizeMaster(citationData);
+        const CONTENT_TYPES = ['posts_created', 'news_created', 'updates_created', 'reviews_created'];
 
         return (
           <div key={line.id} className="bg-surface-container-lowest rounded-xl border border-border-subtle overflow-hidden">
@@ -386,9 +392,15 @@ export function ClientOrderDetailPage() {
                     {line.deliverableResults.filter(d => d.status === 'completed').length}/{line.deliverableResults.length} completados
                   </span>
                 </div>
-                {line.deliverableResults.map(dr => (
-                  <DeliverableView key={dr.id} deliverable={dr} />
-                ))}
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+                  {line.deliverableResults.map(dr => (
+                    dr.type === 'citation_master'
+                      ? <CitationMasterView key={dr.id} deliverable={dr} />
+                      : CONTENT_TYPES.includes(dr.type)
+                        ? <ContentMasterView key={dr.id} deliverable={dr} business={business} />
+                        : <DeliverableView key={dr.id} deliverable={dr} />
+                  ))}
+                </div>
               </div>
             )}
 

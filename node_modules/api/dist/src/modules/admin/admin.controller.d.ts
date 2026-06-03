@@ -57,9 +57,9 @@ export declare class AdminController {
             updatedAt: Date;
             seoTitle: string | null;
             seoDescription: string | null;
+            longDescription: string | null;
             publicTitle: string;
             shortDescription: string | null;
-            longDescription: string | null;
             ctaPrimaryLabel: string | null;
             publicStatus: string;
             jsonldEnabled: boolean;

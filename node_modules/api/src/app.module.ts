@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { ServeStaticModule } from '@nestjs/serve-static';
+import { join } from 'path';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { PrismaModule } from './prisma/prisma.module';
@@ -13,6 +15,17 @@ import { ClientBusinessesModule } from './modules/client-businesses/client-busin
 
 @Module({
   imports: [
+    ServeStaticModule.forRoot(
+      {
+        rootPath: join(__dirname, '..', '..', 'public'),
+        serveRoot: '/public',
+      },
+      {
+        rootPath: join(process.cwd(), 'uploads'),
+        serveRoot: '/uploads',
+        serveStaticOptions: { index: false },
+      },
+    ),
     PrismaModule,
     AgenciesModule,
     CatalogModule,
