@@ -24,3 +24,10 @@ export declare class UpdatePasswordDto {
     currentPassword: string;
     newPassword: string;
 }
+export declare class RequestPasswordResetDto {
+    email: string;
+}
+export declare class ResetPasswordDto {
+    token: string;
+    newPassword: string;
+}

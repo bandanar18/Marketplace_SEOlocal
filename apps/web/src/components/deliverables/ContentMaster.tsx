@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Save, Check, Copy, Download, Plus, Trash2, ChevronDown, FileText } from 'lucide-react';
 import { API_URL } from '../../context/AuthContext';
 import type { CitationMasterData } from '../../lib/citationMaster';
@@ -164,6 +164,14 @@ export function ContentMasterForm({ deliverable, token, business, onSaved }: {
 }) {
   const meta = CONTENT_KIND[deliverable.type] ?? { kind: 'article', label: 'Contenido', singular: 'Ítem', icon: '📄' };
   const [content, setContent] = useState<ContentData>(normalizeContent(deliverable.data));
+
+  // Resync local state when the persisted data changes (e.g. after save).
+  // JSON.stringify dep prevents overwriting in-flight edits triggered by an
+  // unrelated parent reload.
+  useEffect(() => {
+    setContent(normalizeContent(deliverable.data));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deliverable.id, JSON.stringify(deliverable.data)]);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved]   = useState(false);
   const [open, setOpen]     = useState(false);

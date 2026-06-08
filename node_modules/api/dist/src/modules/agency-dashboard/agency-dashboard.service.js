@@ -12,10 +12,13 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.AgencyDashboardService = void 0;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../../prisma/prisma.service");
+const notifications_service_1 = require("../../common/notifications/notifications.service");
 let AgencyDashboardService = class AgencyDashboardService {
     prisma;
-    constructor(prisma) {
+    notifications;
+    constructor(prisma, notifications) {
         this.prisma = prisma;
+        this.notifications = notifications;
     }
     async getAgencyByUser(userId) {
         const agency = await this.prisma.agencyProfile.findFirst({
@@ -132,12 +135,15 @@ let AgencyDashboardService = class AgencyDashboardService {
     }
     async updateOrderLine(userId, orderLineId, data) {
         const agency = await this.getAgencyByUser(userId);
-        const line = await this.prisma.orderLine.findUnique({ where: { id: orderLineId } });
+        const line = await this.prisma.orderLine.findUnique({
+            where: { id: orderLineId },
+            include: { order: true },
+        });
         if (!line)
             throw new common_1.NotFoundException();
         if (line.agencyProfileId !== agency.id)
             throw new common_1.ForbiddenException();
-        return this.prisma.orderLine.update({
+        const updatedLine = await this.prisma.orderLine.update({
             where: { id: orderLineId },
             data: {
                 ...(data.status && { status: data.status }),
@@ -149,8 +155,26 @@ let AgencyDashboardService = class AgencyDashboardService {
                 updates: { orderBy: { createdAt: 'asc' } },
                 clientBusiness: true,
                 servicePackage: true,
+                order: { include: { partner: true } },
             },
         });
+        if (data.status === 'delivered') {
+            await this.prisma.serviceUpdate.create({
+                data: {
+                    orderLineId,
+                    authorRole: 'agency',
+                    authorName: agency.agencyName,
+                    message: '🚀 La agencia ha entregado el servicio y está esperando tu revisión.',
+                },
+            });
+            const clientUser = await this.prisma.resUser.findFirst({
+                where: { partnerId: line.order.partnerId, role: 'client' },
+            });
+            if (clientUser) {
+                await this.notifications.notifyClientDeliverableReady(clientUser.login, line.order.orderNumber, agency.agencyName);
+            }
+        }
+        return updatedLine;
     }
     async getOrderLineDetail(userId, orderLineId) {
         const agency = await this.getAgencyByUser(userId);
@@ -224,7 +248,7 @@ let AgencyDashboardService = class AgencyDashboardService {
         const agency = await this.getAgencyByUser(userId);
         const line = await this.prisma.orderLine.findUnique({
             where: { id: orderLineId },
-            include: { clientBusiness: true },
+            include: { clientBusiness: true, order: true },
         });
         if (!line)
             throw new common_1.NotFoundException('Línea de orden no encontrada');
@@ -285,6 +309,12 @@ let AgencyDashboardService = class AgencyDashboardService {
                 message: '✅ La agencia ha aceptado tu pedido. Por favor realiza el pago para que podamos comenzar a trabajar.',
             },
         });
+        const clientUser = await this.prisma.resUser.findFirst({
+            where: { partnerId: line.order.partnerId, role: 'client' },
+        });
+        if (clientUser) {
+            await this.notifications.notifyClientOrderAccepted(clientUser.login, line.order.orderNumber);
+        }
         return { ok: true };
     }
     async rejectOrderLine(userId, orderLineId, reason) {
@@ -447,6 +477,7 @@ let AgencyDashboardService = class AgencyDashboardService {
 exports.AgencyDashboardService = AgencyDashboardService;
 exports.AgencyDashboardService = AgencyDashboardService = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [prisma_service_1.PrismaService])
+    __metadata("design:paramtypes", [prisma_service_1.PrismaService,
+        notifications_service_1.NotificationsService])
 ], AgencyDashboardService);
 //# sourceMappingURL=agency-dashboard.service.js.map

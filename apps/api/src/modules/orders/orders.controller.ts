@@ -49,8 +49,31 @@ export class OrdersController {
   }
 
   @UseGuards(JwtAuthGuard)
+  @Post('order-lines/:lineId/accept-delivery')
+  acceptDelivery(
+    @Request() req: any,
+    @Param('lineId') lineId: string,
+  ) {
+    return this.ordersService.acceptDelivery(req.user.partnerId, lineId);
+  }
+
+  @UseGuards(JwtAuthGuard)
   @Post(':id/pay')
   simulatePayment(@Request() req: any, @Param('id') id: string) {
     return this.ordersService.simulatePayment(req.user.partnerId, id);
+  }
+
+  // --- MESSAGES ---
+
+  @UseGuards(JwtAuthGuard)
+  @Get('order-lines/:lineId/messages')
+  getMessages(@Request() req: any, @Param('lineId') lineId: string) {
+    return this.ordersService.getMessages(req.user.id, lineId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('order-lines/:lineId/messages')
+  sendMessage(@Request() req: any, @Param('lineId') lineId: string, @Body() body: { content: string }) {
+    return this.ordersService.sendMessage(req.user.id, lineId, body.content);
   }
 }

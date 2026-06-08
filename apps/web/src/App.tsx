@@ -3,7 +3,7 @@ import { PublicLayout } from "./components/layout/PublicLayout"
 import { HomePage } from "./pages/HomePage"
 import { AgencyProfilePage } from "./pages/AgencyProfilePage"
 import { CheckoutPage } from "./pages/CheckoutPage"
-import { PlaceholderPage } from "./pages/PlaceholderPage"
+
 import { CatalogPage } from "./pages/CatalogPage"
 import { ServiceDetailPage } from "./pages/ServiceDetailPage"
 import { AgencyDirectoryPage } from "./pages/AgencyDirectoryPage"
@@ -13,6 +13,8 @@ import { PromotionsPage } from "./pages/PromotionsPage"
 import { BlogPage } from "./pages/BlogPage"
 import { BlogPostPage } from "./pages/BlogPostPage"
 import { LoginPage } from "./pages/LoginPage"
+import { ForgotPasswordPage } from "./pages/ForgotPasswordPage"
+import { ResetPasswordPage } from "./pages/ResetPasswordPage"
 import { RegisterPage } from "./pages/RegisterPage"
 import { RegisterClientPage } from "./pages/RegisterClientPage"
 import { RegisterAgencyPage } from "./pages/RegisterAgencyPage"
@@ -64,7 +66,7 @@ function App() {
               <Route path="agencias/:slug" element={<AgencyProfilePage />} />
               <Route path="agencias" element={<AgencyDirectoryPage />} />
               <Route path="checkout" element={<CheckoutPage />} />
-              <Route path="buscar" element={<PlaceholderPage title="Resultados de Búsqueda" description="Encuentra agencias, servicios y categorías que coincidan con tu búsqueda." />} />
+
               <Route path="categorias/:slug" element={<RedirectToServices />} />
               <Route path="servicios" element={<CatalogPage />} />
               <Route path="servicios/:slug" element={<ServiceDetailPage />} />
@@ -78,6 +80,8 @@ function App() {
 
             {/* Auth Routes (no layout) */}
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/registro" element={<RegisterPage />} />
             <Route path="/registro/cliente" element={<RegisterClientPage />} />
             <Route path="/registro/agencia" element={<RegisterAgencyPage />} />

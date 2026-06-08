@@ -1,7 +1,9 @@
 import { PrismaService } from '../../prisma/prisma.service';
+import { NotificationsService } from '../../common/notifications/notifications.service';
 export declare class OrdersService {
     private readonly prisma;
-    constructor(prisma: PrismaService);
+    private readonly notifications;
+    constructor(prisma: PrismaService, notifications: NotificationsService);
     createCheckoutOrder(partnerId: string, items: any[]): Promise<{
         orderLines: {
             id: string;
@@ -294,6 +296,9 @@ export declare class OrdersService {
         moderationStatus: string;
         agencyResponse: string | null;
     }>;
+    acceptDelivery(partnerId: string, orderLineId: string): Promise<{
+        ok: boolean;
+    }>;
     simulatePayment(partnerId: string, orderId: string): Promise<{
         id: string;
         createdAt: Date;
@@ -305,5 +310,67 @@ export declare class OrdersService {
         amountSubtotal: import("@prisma/client-runtime-utils").Decimal;
         amountTax: import("@prisma/client-runtime-utils").Decimal;
         amountTotal: import("@prisma/client-runtime-utils").Decimal;
+    }>;
+    getMessages(userId: string, lineId: string): Promise<({
+        sender: {
+            partner: {
+                id: string;
+                name: string;
+                createdAt: Date;
+                updatedAt: Date;
+                email: string | null;
+                phone: string | null;
+                isCompany: boolean;
+            };
+        } & {
+            id: string;
+            active: boolean;
+            createdAt: Date;
+            updatedAt: Date;
+            login: string;
+            partnerId: string;
+            passwordHash: string;
+            role: string;
+            resetToken: string | null;
+            resetTokenExp: Date | null;
+        };
+    } & {
+        id: string;
+        createdAt: Date;
+        content: string;
+        orderLineId: string;
+        senderId: string;
+        senderRole: string;
+    })[]>;
+    sendMessage(userId: string, lineId: string, content: string): Promise<{
+        sender: {
+            partner: {
+                id: string;
+                name: string;
+                createdAt: Date;
+                updatedAt: Date;
+                email: string | null;
+                phone: string | null;
+                isCompany: boolean;
+            };
+        } & {
+            id: string;
+            active: boolean;
+            createdAt: Date;
+            updatedAt: Date;
+            login: string;
+            partnerId: string;
+            passwordHash: string;
+            role: string;
+            resetToken: string | null;
+            resetTokenExp: Date | null;
+        };
+    } & {
+        id: string;
+        createdAt: Date;
+        content: string;
+        orderLineId: string;
+        senderId: string;
+        senderRole: string;
     }>;
 }

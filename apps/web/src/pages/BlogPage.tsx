@@ -19,10 +19,15 @@ export function BlogPage() {
   return (
     <div className="bg-surface min-h-screen">
       {/* Header */}
-      <div className="bg-primary text-on-primary py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-4xl font-extrabold mb-4">Blog de SEO Local</h1>
-          <p className="text-xl text-primary-container max-w-2xl">
+      <div className="relative overflow-hidden bg-gradient-to-br from-primary via-primary-container to-secondary py-20">
+        {/* Decorative shapes */}
+        <div className="absolute top-0 right-0 w-96 h-96 rounded-full bg-on-primary/5 -translate-y-1/2 translate-x-1/3" />
+        <div className="absolute bottom-0 left-0 w-72 h-72 rounded-full bg-on-primary/5 translate-y-1/2 -translate-x-1/3" />
+        <div className="absolute top-1/2 left-1/4 w-36 h-36 rounded-full bg-on-primary/[0.03] -translate-y-1/2" />
+        
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h1 className="text-4xl sm:text-5xl font-extrabold mb-4 text-on-primary drop-shadow-sm">Blog de SEO Local</h1>
+          <p className="text-lg sm:text-xl text-on-primary/80 max-w-2xl">
             Guías, noticias, tutoriales y casos de éxito para dominar tu presencia en Google.
           </p>
         </div>

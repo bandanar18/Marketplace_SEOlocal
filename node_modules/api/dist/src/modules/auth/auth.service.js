@@ -44,15 +44,19 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuthService = void 0;
 const common_1 = require("@nestjs/common");
+const crypto = __importStar(require("crypto"));
 const jwt_1 = require("@nestjs/jwt");
 const bcrypt = __importStar(require("bcryptjs"));
 const prisma_service_1 = require("../../prisma/prisma.service");
+const notifications_service_1 = require("../../common/notifications/notifications.service");
 let AuthService = class AuthService {
     prisma;
     jwtService;
-    constructor(prisma, jwtService) {
+    notifications;
+    constructor(prisma, jwtService, notifications) {
         this.prisma = prisma;
         this.jwtService = jwtService;
+        this.notifications = notifications;
     }
     async login(dto) {
         const user = await this.prisma.resUser.findUnique({
@@ -226,11 +230,47 @@ let AuthService = class AuthService {
         });
         return { success: true };
     }
+    async requestPasswordReset(email) {
+        const user = await this.prisma.resUser.findUnique({ where: { login: email } });
+        if (!user) {
+            return { success: true, message: 'Si el correo existe, se ha enviado un enlace.' };
+        }
+        const resetToken = crypto.randomBytes(32).toString('hex');
+        const resetTokenExp = new Date(Date.now() + 3600000);
+        await this.prisma.resUser.update({
+            where: { id: user.id },
+            data: { resetToken, resetTokenExp },
+        });
+        await this.notifications.notifyPasswordReset(email, resetToken);
+        return { success: true, message: 'Si el correo existe, se ha enviado un enlace.' };
+    }
+    async resetPassword(token, newPassword) {
+        const user = await this.prisma.resUser.findFirst({
+            where: {
+                resetToken: token,
+                resetTokenExp: { gt: new Date() },
+            },
+        });
+        if (!user) {
+            throw new common_1.BadRequestException('Token inválido o expirado');
+        }
+        const hash = await bcrypt.hash(newPassword, 12);
+        await this.prisma.resUser.update({
+            where: { id: user.id },
+            data: {
+                passwordHash: hash,
+                resetToken: null,
+                resetTokenExp: null,
+            },
+        });
+        return { success: true, message: 'Contraseña actualizada correctamente' };
+    }
 };
 exports.AuthService = AuthService;
 exports.AuthService = AuthService = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [prisma_service_1.PrismaService,
-        jwt_1.JwtService])
+        jwt_1.JwtService,
+        notifications_service_1.NotificationsService])
 ], AuthService);
 //# sourceMappingURL=auth.service.js.map

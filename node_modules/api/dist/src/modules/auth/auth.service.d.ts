@@ -1,10 +1,12 @@
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../../prisma/prisma.service';
+import { NotificationsService } from '../../common/notifications/notifications.service';
 import { LoginDto, RegisterClientDto, RegisterAgencyDto } from './auth.dto';
 export declare class AuthService {
     private readonly prisma;
     private readonly jwtService;
-    constructor(prisma: PrismaService, jwtService: JwtService);
+    private readonly notifications;
+    constructor(prisma: PrismaService, jwtService: JwtService, notifications: NotificationsService);
     login(dto: LoginDto): Promise<{
         access_token: string;
         user: {
@@ -52,5 +54,13 @@ export declare class AuthService {
     }>;
     updatePassword(userId: string, currentPassword: string, newPassword: string): Promise<{
         success: boolean;
+    }>;
+    requestPasswordReset(email: string): Promise<{
+        success: boolean;
+        message: string;
+    }>;
+    resetPassword(token: string, newPassword: string): Promise<{
+        success: boolean;
+        message: string;
     }>;
 }

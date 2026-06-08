@@ -1,8 +1,10 @@
 import { PrismaService } from '../../prisma/prisma.service';
+import { NotificationsService } from '../../common/notifications/notifications.service';
 import { UpdateAgencyProfileDto, UpdateStorefrontDto, CreateServicePackageDto, UpdateServicePackageDto } from './agency-dashboard.dto';
 export declare class AgencyDashboardService {
     private readonly prisma;
-    constructor(prisma: PrismaService);
+    private readonly notifications;
+    constructor(prisma: PrismaService, notifications: NotificationsService);
     private getAgencyByUser;
     getProfile(userId: string): Promise<{
         gbpProfile: {
@@ -324,6 +326,28 @@ export declare class AgencyDashboardService {
             industry: string | null;
             address: string | null;
         } | null;
+        order: {
+            partner: {
+                id: string;
+                name: string;
+                createdAt: Date;
+                updatedAt: Date;
+                email: string | null;
+                phone: string | null;
+                isCompany: boolean;
+            };
+        } & {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            partnerId: string;
+            currency: string;
+            status: string;
+            orderNumber: string;
+            amountSubtotal: import("@prisma/client-runtime-utils").Decimal;
+            amountTax: import("@prisma/client-runtime-utils").Decimal;
+            amountTotal: import("@prisma/client-runtime-utils").Decimal;
+        };
         updates: {
             id: string;
             createdAt: Date;

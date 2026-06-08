@@ -441,6 +441,28 @@ export declare class AgencyDashboardController {
             industry: string | null;
             address: string | null;
         } | null;
+        order: {
+            partner: {
+                id: string;
+                name: string;
+                createdAt: Date;
+                updatedAt: Date;
+                email: string | null;
+                phone: string | null;
+                isCompany: boolean;
+            };
+        } & {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            partnerId: string;
+            currency: string;
+            status: string;
+            orderNumber: string;
+            amountSubtotal: import("@prisma/client-runtime-utils").Decimal;
+            amountTax: import("@prisma/client-runtime-utils").Decimal;
+            amountTotal: import("@prisma/client-runtime-utils").Decimal;
+        };
         updates: {
             id: string;
             createdAt: Date;

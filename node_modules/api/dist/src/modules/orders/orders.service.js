@@ -12,11 +12,14 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.OrdersService = void 0;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../../prisma/prisma.service");
+const notifications_service_1 = require("../../common/notifications/notifications.service");
 const crypto_1 = require("crypto");
 let OrdersService = class OrdersService {
     prisma;
-    constructor(prisma) {
+    notifications;
+    constructor(prisma, notifications) {
         this.prisma = prisma;
+        this.notifications = notifications;
     }
     async createCheckoutOrder(partnerId, items) {
         if (!items || items.length === 0)
@@ -67,6 +70,12 @@ let OrdersService = class OrdersService {
                 await this.prisma.serviceDeliverableResult.createMany({
                     data: types.map(type => ({ orderLineId: line.id, type, status: 'pending' })),
                 });
+            }
+            const agencyUser = await this.prisma.resUser.findFirst({
+                where: { role: 'agency', ownedAgencies: { some: { id: line.agencyProfileId } } },
+            });
+            if (agencyUser) {
+                await this.notifications.notifyAgencyNewOrder(agencyUser.login, orderNumber);
             }
         }
         return order;
@@ -149,6 +158,43 @@ let OrdersService = class OrdersService {
             },
         });
     }
+    async acceptDelivery(partnerId, orderLineId) {
+        const line = await this.prisma.orderLine.findUnique({
+            where: { id: orderLineId },
+            include: { order: true, agencyProfile: true },
+        });
+        if (!line)
+            throw new common_1.NotFoundException('Línea de orden no encontrada');
+        if (line.order.partnerId !== partnerId)
+            throw new common_1.ForbiddenException();
+        if (line.status !== 'delivered')
+            throw new common_1.BadRequestException('Solo puedes aceptar entregas en estado "entregado"');
+        await this.prisma.orderLine.update({
+            where: { id: orderLineId },
+            data: { status: 'completed' },
+        });
+        await this.prisma.serviceUpdate.create({
+            data: {
+                orderLineId,
+                authorRole: 'system',
+                authorName: 'Sistema',
+                message: '✅ El cliente ha aceptado la entrega. El servicio ha sido completado exitosamente.',
+            },
+        });
+        const pendingLines = await this.prisma.orderLine.count({
+            where: {
+                orderId: line.orderId,
+                status: { notIn: ['completed', 'rejected', 'cancelled'] },
+            },
+        });
+        if (pendingLines === 0) {
+            await this.prisma.order.update({
+                where: { id: line.orderId },
+                data: { status: 'completed' },
+            });
+        }
+        return { ok: true };
+    }
     async simulatePayment(partnerId, orderId) {
         const order = await this.prisma.order.findUnique({
             where: { id: orderId },
@@ -183,10 +229,63 @@ let OrdersService = class OrdersService {
             return updatedOrder;
         });
     }
+    async getMessages(userId, lineId) {
+        const user = await this.prisma.resUser.findUnique({
+            where: { id: userId },
+            include: { ownedAgencies: true },
+        });
+        if (!user)
+            throw new common_1.UnauthorizedException();
+        const line = await this.prisma.orderLine.findUnique({
+            where: { id: lineId },
+            include: { order: true },
+        });
+        if (!line)
+            throw new common_1.NotFoundException('Línea de orden no encontrada');
+        const isClient = line.order.partnerId === user.partnerId;
+        const isAgency = user.ownedAgencies.some((a) => a.id === line.agencyProfileId);
+        if (!isClient && !isAgency && user.role !== 'super_admin') {
+            throw new common_1.ForbiddenException('No tienes acceso a los mensajes de esta orden');
+        }
+        return this.prisma.message.findMany({
+            where: { orderLineId: lineId },
+            orderBy: { createdAt: 'asc' },
+            include: { sender: { include: { partner: true } } },
+        });
+    }
+    async sendMessage(userId, lineId, content) {
+        const user = await this.prisma.resUser.findUnique({
+            where: { id: userId },
+            include: { ownedAgencies: true },
+        });
+        if (!user)
+            throw new common_1.UnauthorizedException();
+        const line = await this.prisma.orderLine.findUnique({
+            where: { id: lineId },
+            include: { order: true },
+        });
+        if (!line)
+            throw new common_1.NotFoundException('Línea de orden no encontrada');
+        const isClient = line.order.partnerId === user.partnerId;
+        const isAgency = user.ownedAgencies.some((a) => a.id === line.agencyProfileId);
+        if (!isClient && !isAgency && user.role !== 'super_admin') {
+            throw new common_1.ForbiddenException('No tienes permiso para enviar mensajes aquí');
+        }
+        return this.prisma.message.create({
+            data: {
+                orderLineId: lineId,
+                senderId: userId,
+                senderRole: user.role,
+                content: content.trim(),
+            },
+            include: { sender: { include: { partner: true } } },
+        });
+    }
 };
 exports.OrdersService = OrdersService;
 exports.OrdersService = OrdersService = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [prisma_service_1.PrismaService])
+    __metadata("design:paramtypes", [prisma_service_1.PrismaService,
+        notifications_service_1.NotificationsService])
 ], OrdersService);
 //# sourceMappingURL=orders.service.js.map

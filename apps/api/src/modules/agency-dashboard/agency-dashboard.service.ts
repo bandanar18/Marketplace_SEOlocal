@@ -5,6 +5,7 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { NotificationsService } from '../../common/notifications/notifications.service';
 import {
   UpdateAgencyProfileDto,
   UpdateStorefrontDto,
@@ -14,7 +15,10 @@ import {
 
 @Injectable()
 export class AgencyDashboardService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notifications: NotificationsService,
+  ) {}
 
   private async getAgencyByUser(userId: string) {
     const agency = await this.prisma.agencyProfile.findFirst({
@@ -143,11 +147,14 @@ export class AgencyDashboardService {
     agencyNotes?: string;
   }) {
     const agency = await this.getAgencyByUser(userId);
-    const line = await this.prisma.orderLine.findUnique({ where: { id: orderLineId } });
+    const line = await this.prisma.orderLine.findUnique({
+      where: { id: orderLineId },
+      include: { order: true },
+    });
     if (!line) throw new NotFoundException();
     if (line.agencyProfileId !== agency.id) throw new ForbiddenException();
 
-    return this.prisma.orderLine.update({
+    const updatedLine = await this.prisma.orderLine.update({
       where: { id: orderLineId },
       data: {
         ...(data.status && { status: data.status }),
@@ -159,8 +166,33 @@ export class AgencyDashboardService {
         updates: { orderBy: { createdAt: 'asc' } },
         clientBusiness: true,
         servicePackage: true,
+        order: { include: { partner: true } },
       },
     });
+
+    if (data.status === 'delivered') {
+      await this.prisma.serviceUpdate.create({
+        data: {
+          orderLineId,
+          authorRole: 'agency',
+          authorName: agency.agencyName,
+          message: '🚀 La agencia ha entregado el servicio y está esperando tu revisión.',
+        },
+      });
+
+      const clientUser = await this.prisma.resUser.findFirst({
+        where: { partnerId: line.order.partnerId, role: 'client' },
+      });
+      if (clientUser) {
+        await this.notifications.notifyClientDeliverableReady(
+          clientUser.login,
+          line.order.orderNumber,
+          agency.agencyName
+        );
+      }
+    }
+
+    return updatedLine;
   }
 
   async getOrderLineDetail(userId: string, orderLineId: string) {
@@ -248,7 +280,7 @@ export class AgencyDashboardService {
     const agency = await this.getAgencyByUser(userId);
     const line = await this.prisma.orderLine.findUnique({
       where: { id: orderLineId },
-      include: { clientBusiness: true },
+      include: { clientBusiness: true, order: true },
     });
     if (!line) throw new NotFoundException('Línea de orden no encontrada');
     if (line.agencyProfileId !== agency.id) throw new ForbiddenException();
@@ -316,6 +348,13 @@ export class AgencyDashboardService {
         message: '✅ La agencia ha aceptado tu pedido. Por favor realiza el pago para que podamos comenzar a trabajar.',
       },
     });
+
+    const clientUser = await this.prisma.resUser.findFirst({
+      where: { partnerId: line.order.partnerId, role: 'client' },
+    });
+    if (clientUser) {
+      await this.notifications.notifyClientOrderAccepted(clientUser.login, line.order.orderNumber);
+    }
 
     return { ok: true };
   }

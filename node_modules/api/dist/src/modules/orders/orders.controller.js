@@ -36,8 +36,17 @@ let OrdersController = class OrdersController {
     createReview(req, lineId, body) {
         return this.ordersService.createReview(req.user.partnerId, lineId, body.rating, body.content, body.title);
     }
+    acceptDelivery(req, lineId) {
+        return this.ordersService.acceptDelivery(req.user.partnerId, lineId);
+    }
     simulatePayment(req, id) {
         return this.ordersService.simulatePayment(req.user.partnerId, id);
+    }
+    getMessages(req, lineId) {
+        return this.ordersService.getMessages(req.user.id, lineId);
+    }
+    sendMessage(req, lineId, body) {
+        return this.ordersService.sendMessage(req.user.id, lineId, body.content);
     }
 };
 exports.OrdersController = OrdersController;
@@ -89,6 +98,15 @@ __decorate([
 ], OrdersController.prototype, "createReview", null);
 __decorate([
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
+    (0, common_1.Post)('order-lines/:lineId/accept-delivery'),
+    __param(0, (0, common_1.Request)()),
+    __param(1, (0, common_1.Param)('lineId')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String]),
+    __metadata("design:returntype", void 0)
+], OrdersController.prototype, "acceptDelivery", null);
+__decorate([
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
     (0, common_1.Post)(':id/pay'),
     __param(0, (0, common_1.Request)()),
     __param(1, (0, common_1.Param)('id')),
@@ -96,6 +114,25 @@ __decorate([
     __metadata("design:paramtypes", [Object, String]),
     __metadata("design:returntype", void 0)
 ], OrdersController.prototype, "simulatePayment", null);
+__decorate([
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
+    (0, common_1.Get)('order-lines/:lineId/messages'),
+    __param(0, (0, common_1.Request)()),
+    __param(1, (0, common_1.Param)('lineId')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String]),
+    __metadata("design:returntype", void 0)
+], OrdersController.prototype, "getMessages", null);
+__decorate([
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
+    (0, common_1.Post)('order-lines/:lineId/messages'),
+    __param(0, (0, common_1.Request)()),
+    __param(1, (0, common_1.Param)('lineId')),
+    __param(2, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String, Object]),
+    __metadata("design:returntype", void 0)
+], OrdersController.prototype, "sendMessage", null);
 exports.OrdersController = OrdersController = __decorate([
     (0, common_1.Controller)('orders'),
     __metadata("design:paramtypes", [orders_service_1.OrdersService])

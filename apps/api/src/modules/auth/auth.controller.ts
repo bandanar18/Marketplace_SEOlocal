@@ -2,6 +2,7 @@ import { Controller, Post, Body, Get, Patch, UseGuards, Request } from '@nestjs/
 import { AuthService } from './auth.service';
 import { LoginDto, RegisterClientDto, RegisterAgencyDto, UpdateMeDto, UpdatePasswordDto } from './auth.dto';
 import { JwtAuthGuard } from '../../common/jwt-auth.guard';
+import { RequestPasswordResetDto, ResetPasswordDto } from './auth.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -38,5 +39,15 @@ export class AuthController {
   @Patch('me/password')
   updatePassword(@Request() req: any, @Body() dto: UpdatePasswordDto) {
     return this.authService.updatePassword(req.user.id, dto.currentPassword, dto.newPassword);
+  }
+
+  @Post('forgot-password')
+  requestPasswordReset(@Body() dto: RequestPasswordResetDto) {
+    return this.authService.requestPasswordReset(dto.email);
+  }
+
+  @Post('reset-password')
+  resetPassword(@Body() dto: ResetPasswordDto) {
+    return this.authService.resetPassword(dto.token, dto.newPassword);
   }
 }

@@ -7,9 +7,12 @@ import {
   PlayCircle, CheckCircle2, Briefcase, ThumbsUp, ThumbsDown, XCircle,
 } from 'lucide-react';
 import { useAuth, API_URL } from '../../../context/AuthContext';
+import { ChatBox } from '../../../components/chat/ChatBox';
 import { DeliverableForm } from '../../../components/deliverables/DeliverableForm';
 import { CitationMasterForm } from '../../../components/deliverables/CitationMaster';
 import { ContentMasterForm } from '../../../components/deliverables/ContentMaster';
+import { DeliverablesSection } from '../../../components/deliverables/DeliverablesSection';
+import { LocalGridForm } from '../../../components/deliverables/LocalGrid';
 import { normalizeMaster } from '../../../lib/citationMaster';
 
 interface Update { id: string; authorRole: string; authorName: string; message: string; createdAt: string }
@@ -182,6 +185,7 @@ export function AgencyOrderDetailPage() {
   const citationData = line.deliverableResults?.find(d => d.type === 'citation_master')?.data ?? null;
   const business = normalizeMaster(citationData);
   const CONTENT_TYPES = ['posts_created', 'news_created', 'updates_created', 'reviews_created'];
+  const GRID_TYPES = ['audit_local_pack', 'audit_heatmap'];
 
   return (
     <div className="space-y-5">
@@ -296,15 +300,21 @@ export function AgencyOrderDetailPage() {
                   {line.deliverableResults.filter(d => d.status === 'completed').length}/{line.deliverableResults.length} completados
                 </span>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-                {token && line.deliverableResults.map(dr => (
-                  dr.type === 'citation_master'
-                    ? <CitationMasterForm key={dr.id} deliverable={dr} token={token} onSaved={load} />
-                    : CONTENT_TYPES.includes(dr.type)
-                      ? <ContentMasterForm key={dr.id} deliverable={dr} token={token} business={business} onSaved={load} />
-                      : <DeliverableForm key={dr.id} deliverable={dr} token={token} onSaved={load} />
-                ))}
-              </div>
+              {token && (
+                <DeliverablesSection
+                  results={line.deliverableResults}
+                  renderItem={dr =>
+                    dr.type === 'citation_master'
+                      ? <CitationMasterForm key={dr.id} deliverable={dr} token={token} onSaved={load} />
+                      : GRID_TYPES.includes(dr.type)
+                        ? <LocalGridForm key={dr.id} deliverable={dr} token={token}
+                            variant={dr.type === 'audit_heatmap' ? 'heatmap' : 'local_pack'} onSaved={load} />
+                        : CONTENT_TYPES.includes(dr.type)
+                          ? <ContentMasterForm key={dr.id} deliverable={dr} token={token} business={business} onSaved={load} />
+                          : <DeliverableForm key={dr.id} deliverable={dr} token={token} onSaved={load} />
+                  }
+                />
+              )}
             </div>
           )}
 
@@ -354,20 +364,10 @@ export function AgencyOrderDetailPage() {
                 ))}
               </div>
             )}
-            <div className="flex gap-2">
-              <input
-                value={message}
-                onChange={e => setMessage(e.target.value)}
-                onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
-                placeholder="Escribe una actualización para el cliente..."
-                className="flex-1 text-sm border border-border-subtle rounded-lg px-3.5 py-2 bg-surface focus:outline-none focus:ring-2 focus:ring-primary/40"
-              />
-              <button onClick={sendMessage} disabled={!message.trim() || sending}
-                className="bg-primary text-on-primary p-2 rounded-lg hover:bg-primary-container disabled:opacity-40 transition-colors">
-                {sending
-                  ? <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-on-primary block" />
-                  : <Send className="w-4 h-4" />}
-              </button>
+            
+            {/* Chat - Mensajería Interna */}
+            <div className="mt-8">
+              <ChatBox lineId={lineId!} />
             </div>
           </div>
         </div>

@@ -18,10 +18,15 @@ export function PromotionsPage() {
   return (
     <div className="bg-surface min-h-screen">
       {/* Header */}
-      <div className="bg-primary text-on-primary py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-4xl font-extrabold mb-4">Promociones y Ofertas</h1>
-          <p className="text-xl text-primary-container max-w-2xl">
+      <div className="relative overflow-hidden bg-gradient-to-br from-primary via-primary-container to-secondary py-20">
+        {/* Decorative shapes */}
+        <div className="absolute top-0 right-0 w-96 h-96 rounded-full bg-on-primary/5 -translate-y-1/2 translate-x-1/3" />
+        <div className="absolute bottom-0 left-0 w-72 h-72 rounded-full bg-on-primary/5 translate-y-1/2 -translate-x-1/3" />
+        <div className="absolute top-1/2 right-1/4 w-32 h-32 rounded-full bg-on-primary/[0.03] -translate-y-1/2" />
+        
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h1 className="text-4xl sm:text-5xl font-extrabold mb-4 text-on-primary drop-shadow-sm">Promociones y Ofertas</h1>
+          <p className="text-lg sm:text-xl text-on-primary/80 max-w-2xl">
             Aprovecha los descuentos exclusivos en servicios SEO Local para impulsar tu negocio al mejor precio.
           </p>
         </div>

@@ -49,35 +49,40 @@ export function AgencyDirectoryPage() {
   return (
     <div className="bg-surface min-h-screen">
       {/* Header & Search */}
-      <div className="bg-primary text-on-primary py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-4xl font-extrabold mb-4">Directorio de Agencias SEO</h1>
-          <p className="text-xl text-primary-container max-w-2xl mb-8">
+      <div className="relative overflow-hidden bg-gradient-to-br from-primary via-primary-container to-secondary py-20">
+        {/* Decorative shapes */}
+        <div className="absolute top-0 right-0 w-96 h-96 rounded-full bg-on-primary/5 -translate-y-1/2 translate-x-1/3" />
+        <div className="absolute bottom-0 left-0 w-72 h-72 rounded-full bg-on-primary/5 translate-y-1/2 -translate-x-1/3" />
+        <div className="absolute top-1/2 left-1/3 w-40 h-40 rounded-full bg-on-primary/[0.03] -translate-y-1/2" />
+        
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h1 className="text-4xl sm:text-5xl font-extrabold mb-4 text-on-primary drop-shadow-sm">Directorio de Agencias SEO</h1>
+          <p className="text-lg sm:text-xl text-on-primary/80 max-w-2xl mb-10">
             Encuentra la agencia perfecta para impulsar tu presencia local.
           </p>
           
           <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-3 max-w-3xl">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-text-muted" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-on-primary/50" />
               <input 
                 type="text" 
                 placeholder="Buscar por nombre o servicio..." 
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 rounded-xl border-none text-gray-900 focus:ring-2 focus:ring-secondary outline-none"
+                className="w-full pl-11 pr-4 py-3.5 rounded-xl bg-on-primary/10 backdrop-blur-sm border border-on-primary/20 text-on-primary placeholder-on-primary/50 focus:ring-2 focus:ring-on-primary/30 focus:bg-on-primary/15 outline-none transition-all"
               />
             </div>
             <div className="relative flex-1">
-              <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-text-muted" />
+              <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-on-primary/50" />
               <input 
                 type="text" 
                 placeholder="Ciudad (Ej. Madrid, CDMX)" 
                 value={city}
                 onChange={e => setCity(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 rounded-xl border-none text-gray-900 focus:ring-2 focus:ring-secondary outline-none"
+                className="w-full pl-11 pr-4 py-3.5 rounded-xl bg-on-primary/10 backdrop-blur-sm border border-on-primary/20 text-on-primary placeholder-on-primary/50 focus:ring-2 focus:ring-on-primary/30 focus:bg-on-primary/15 outline-none transition-all"
               />
             </div>
-            <button type="submit" className="bg-secondary text-on-secondary px-8 py-3 rounded-xl font-bold hover:bg-secondary/90 transition">
+            <button type="submit" className="bg-on-primary text-primary px-8 py-3.5 rounded-xl font-bold hover:bg-on-primary/90 transition-all shadow-lg hover:shadow-xl">
               Buscar
             </button>
           </form>

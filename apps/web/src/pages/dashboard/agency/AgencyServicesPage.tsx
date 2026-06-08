@@ -225,9 +225,9 @@ export function AgencyServicesPage() {
                 )}
               </label>
 
-              {/* Analysis, Content, Off-Page */}
-              {(['analysis', 'content', 'offpage'] as const).map(cat => {
-                const catLabel = { analysis: '🔍 Análisis', content: '📝 Contenido', offpage: '🔗 Off-Page' }[cat];
+              {/* Geo-Grid, Analysis, Content, Off-Page */}
+              {(['grid', 'analysis', 'content', 'offpage'] as const).map(cat => {
+                const catLabel = { grid: '📍 Geo-Grid (Local Pack & Mapa de Calor)', analysis: '🔍 Análisis', content: '📝 Contenido', offpage: '🔗 Off-Page' }[cat];
                 const defs = DELIVERABLE_DEFS.filter(d => d.category === cat);
                 return (
                   <div key={cat} className="mb-3">

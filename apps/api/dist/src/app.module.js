@@ -21,6 +21,7 @@ const auth_module_1 = require("./modules/auth/auth.module");
 const admin_module_1 = require("./modules/admin/admin.module");
 const agency_dashboard_module_1 = require("./modules/agency-dashboard/agency-dashboard.module");
 const client_businesses_module_1 = require("./modules/client-businesses/client-businesses.module");
+const notifications_module_1 = require("./common/notifications/notifications.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -44,6 +45,7 @@ exports.AppModule = AppModule = __decorate([
             admin_module_1.AdminModule,
             agency_dashboard_module_1.AgencyDashboardModule,
             client_businesses_module_1.ClientBusinessesModule,
+            notifications_module_1.NotificationsModule,
         ],
         controllers: [app_controller_1.AppController],
         providers: [app_service_1.AppService],

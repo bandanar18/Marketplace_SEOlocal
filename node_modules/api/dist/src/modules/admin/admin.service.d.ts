@@ -34,6 +34,8 @@ export declare class AdminService {
             partnerId: string;
             passwordHash: string;
             role: string;
+            resetToken: string | null;
+            resetTokenExp: Date | null;
         };
         gbpProfile: {
             id: string;

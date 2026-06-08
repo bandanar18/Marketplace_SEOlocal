@@ -302,6 +302,9 @@ export declare class OrdersController {
         moderationStatus: string;
         agencyResponse: string | null;
     }>;
+    acceptDelivery(req: any, lineId: string): Promise<{
+        ok: boolean;
+    }>;
     simulatePayment(req: any, id: string): Promise<{
         id: string;
         createdAt: Date;
@@ -313,5 +316,69 @@ export declare class OrdersController {
         amountSubtotal: import("@prisma/client-runtime-utils").Decimal;
         amountTax: import("@prisma/client-runtime-utils").Decimal;
         amountTotal: import("@prisma/client-runtime-utils").Decimal;
+    }>;
+    getMessages(req: any, lineId: string): Promise<({
+        sender: {
+            partner: {
+                id: string;
+                name: string;
+                createdAt: Date;
+                updatedAt: Date;
+                email: string | null;
+                phone: string | null;
+                isCompany: boolean;
+            };
+        } & {
+            id: string;
+            active: boolean;
+            createdAt: Date;
+            updatedAt: Date;
+            login: string;
+            partnerId: string;
+            passwordHash: string;
+            role: string;
+            resetToken: string | null;
+            resetTokenExp: Date | null;
+        };
+    } & {
+        id: string;
+        createdAt: Date;
+        content: string;
+        orderLineId: string;
+        senderId: string;
+        senderRole: string;
+    })[]>;
+    sendMessage(req: any, lineId: string, body: {
+        content: string;
+    }): Promise<{
+        sender: {
+            partner: {
+                id: string;
+                name: string;
+                createdAt: Date;
+                updatedAt: Date;
+                email: string | null;
+                phone: string | null;
+                isCompany: boolean;
+            };
+        } & {
+            id: string;
+            active: boolean;
+            createdAt: Date;
+            updatedAt: Date;
+            login: string;
+            partnerId: string;
+            passwordHash: string;
+            role: string;
+            resetToken: string | null;
+            resetTokenExp: Date | null;
+        };
+    } & {
+        id: string;
+        createdAt: Date;
+        content: string;
+        orderLineId: string;
+        senderId: string;
+        senderRole: string;
     }>;
 }

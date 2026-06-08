@@ -2,10 +2,14 @@ import {
   Injectable,
   UnauthorizedException,
   ConflictException,
+  NotFoundException,
+  BadRequestException,
 } from '@nestjs/common';
+import * as crypto from 'crypto';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
 import { PrismaService } from '../../prisma/prisma.service';
+import { NotificationsService } from '../../common/notifications/notifications.service';
 import { LoginDto, RegisterClientDto, RegisterAgencyDto } from './auth.dto';
 
 @Injectable()
@@ -13,6 +17,7 @@ export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async login(dto: LoginDto) {
@@ -202,5 +207,51 @@ export class AuthService {
     });
 
     return { success: true };
+  }
+
+  async requestPasswordReset(email: string) {
+    const user = await this.prisma.resUser.findUnique({ where: { login: email } });
+    if (!user) {
+      // Return success anyway to prevent email enumeration
+      return { success: true, message: 'Si el correo existe, se ha enviado un enlace.' };
+    }
+
+    const resetToken = crypto.randomBytes(32).toString('hex');
+    const resetTokenExp = new Date(Date.now() + 3600000); // 1 hour from now
+
+    await this.prisma.resUser.update({
+      where: { id: user.id },
+      data: { resetToken, resetTokenExp },
+    });
+
+    await this.notifications.notifyPasswordReset(email, resetToken);
+
+    return { success: true, message: 'Si el correo existe, se ha enviado un enlace.' };
+  }
+
+  async resetPassword(token: string, newPassword: string) {
+    const user = await this.prisma.resUser.findFirst({
+      where: {
+        resetToken: token,
+        resetTokenExp: { gt: new Date() },
+      },
+    });
+
+    if (!user) {
+      throw new BadRequestException('Token inválido o expirado');
+    }
+
+    const hash = await bcrypt.hash(newPassword, 12);
+
+    await this.prisma.resUser.update({
+      where: { id: user.id },
+      data: {
+        passwordHash: hash,
+        resetToken: null,
+        resetTokenExp: null,
+      },
+    });
+
+    return { success: true, message: 'Contraseña actualizada correctamente' };
   }
 }

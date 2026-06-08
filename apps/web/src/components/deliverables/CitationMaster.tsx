@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Save, Check, Copy, Download, FileText, ChevronDown } from 'lucide-react';
 import { API_URL } from '../../context/AuthContext';
 import {
@@ -106,6 +106,15 @@ export function CitationMasterForm({ deliverable, token, onSaved }: {
   deliverable: DeliverableResult; token: string; onSaved: () => void;
 }) {
   const [master, setMaster] = useState<CitationMasterData>(normalizeMaster(deliverable.data));
+
+  // Resync local state when the deliverable data actually changes (e.g. after
+  // a successful save the parent reloads from the API). Using JSON.stringify
+  // ensures we only resync on real data changes — not every parent re-render —
+  // so in-flight edits aren't overwritten by an unrelated load().
+  useEffect(() => {
+    setMaster(normalizeMaster(deliverable.data));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deliverable.id, JSON.stringify(deliverable.data)]);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved]   = useState(false);
   const [open, setOpen]     = useState(false);

@@ -12,6 +12,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { AgencyDashboardModule } from './modules/agency-dashboard/agency-dashboard.module';
 import { ClientBusinessesModule } from './modules/client-businesses/client-businesses.module';
+import { NotificationsModule } from './common/notifications/notifications.module';
 
 @Module({
   imports: [
@@ -35,6 +36,7 @@ import { ClientBusinessesModule } from './modules/client-businesses/client-busin
     AdminModule,
     AgencyDashboardModule,
     ClientBusinessesModule,
+    NotificationsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

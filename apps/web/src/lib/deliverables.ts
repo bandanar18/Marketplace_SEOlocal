@@ -27,7 +27,7 @@ export type DeliverableType =
   // Citations master (TXT maestro → 3 variantes)
   | 'citation_master';
 
-export type DeliverableCategory = 'analysis' | 'content' | 'offpage' | 'audit' | 'citations';
+export type DeliverableCategory = 'analysis' | 'content' | 'offpage' | 'audit' | 'citations' | 'grid';
 
 export interface DeliverableDef {
   key: DeliverableType;
@@ -35,6 +35,7 @@ export interface DeliverableDef {
   description: string;
   category: DeliverableCategory;
   icon: string;
+  isGrid?: boolean;
   isAudit: boolean; // audit types use document upload
 }
 
@@ -123,15 +124,15 @@ export const DELIVERABLE_DEFS: DeliverableDef[] = [
   },
   {
     key: 'audit_heatmap',
-    label: 'Auditoría Mapa de Calor',
-    description: 'Análisis de visibilidad local en el mapa (SickLocal, Localo)',
-    category: 'audit', icon: '🗺️', isAudit: true,
+    label: 'Mapa de Calor',
+    description: 'Visualización tipo heatmap del ranking local en una cuadrícula geográfica',
+    category: 'grid', icon: '🗺️', isAudit: false, isGrid: true,
   },
   {
     key: 'audit_local_pack',
-    label: 'Auditoría Local Pack',
-    description: 'Análisis de posición y visibilidad en el Pack 3 de Google Maps',
-    category: 'audit', icon: '📦', isAudit: true,
+    label: 'Local Pack',
+    description: 'Rastreo de ranking del Pack 3 de Google Maps en una cuadrícula geográfica (estilo BrightLocal)',
+    category: 'grid', icon: '📍', isAudit: false, isGrid: true,
   },
   {
     key: 'audit_da',
@@ -200,6 +201,7 @@ export const CATEGORY_LABELS: Record<DeliverableCategory, string> = {
   offpage:   '🔗 Off-Page',
   audit:     '📋 Auditorías y Documentos',
   citations: '🗂️ Citaciones',
+  grid:      '📍 Geo-Grid (Local Pack & Mapa de Calor)',
 };
 
 // Default data shapes per type

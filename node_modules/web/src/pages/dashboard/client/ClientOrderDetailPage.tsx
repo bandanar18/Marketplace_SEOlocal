@@ -3,12 +3,15 @@ import { useParams, Link } from 'react-router-dom';
 import {
   ChevronRight, CheckCircle, Clock, Package, Building2,
   MessageSquare, Send, AlertCircle, DollarSign, Star,
-  CreditCard, Lock, ShieldCheck,
+  CreditCard, Lock, ShieldCheck, ThumbsUp,
 } from 'lucide-react';
 import { useAuth, API_URL } from '../../../context/AuthContext';
+import { ChatBox } from '../../../components/chat/ChatBox';
 import { DeliverableView } from '../../../components/deliverables/DeliverableView';
 import { CitationMasterView } from '../../../components/deliverables/CitationMaster';
 import { ContentMasterView } from '../../../components/deliverables/ContentMaster';
+import { DeliverablesSection } from '../../../components/deliverables/DeliverablesSection';
+import { LocalGridView } from '../../../components/deliverables/LocalGrid';
 import { normalizeMaster } from '../../../lib/citationMaster';
 
 interface Update { id: string; authorRole: string; authorName: string; message: string; createdAt: string }
@@ -265,6 +268,7 @@ export function ClientOrderDetailPage() {
   const [loading, setLoading] = useState(true);
   const [messages, setMessages] = useState<Record<string, string>>({});
   const [sending, setSending] = useState<string | null>(null);
+  const [accepting, setAccepting] = useState<string | null>(null);
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
 
   const load = async () => {
@@ -286,6 +290,21 @@ export function ClientOrderDetailPage() {
     setMessages(p => ({ ...p, [lineId]: '' }));
     await load();
     setSending(null);
+  };
+
+  const acceptDelivery = async (lineId: string) => {
+    if (!confirm('¿Confirmas que has revisado los entregables y aceptas la entrega?')) return;
+    setAccepting(lineId);
+    try {
+      await fetch(`${API_URL}/orders/order-lines/${lineId}/accept-delivery`, {
+        method: 'POST', headers,
+      });
+      await load();
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setAccepting(null);
+    }
   };
 
   if (loading) return <div className="text-center text-text-muted py-12">Cargando orden...</div>;
@@ -343,6 +362,7 @@ export function ClientOrderDetailPage() {
         const citationData = line.deliverableResults?.find(d => d.type === 'citation_master')?.data ?? null;
         const business = normalizeMaster(citationData);
         const CONTENT_TYPES = ['posts_created', 'news_created', 'updates_created', 'reviews_created'];
+        const GRID_TYPES = ['audit_local_pack', 'audit_heatmap'];
 
         return (
           <div key={line.id} className="bg-surface-container-lowest rounded-xl border border-border-subtle overflow-hidden">
@@ -392,15 +412,19 @@ export function ClientOrderDetailPage() {
                     {line.deliverableResults.filter(d => d.status === 'completed').length}/{line.deliverableResults.length} completados
                   </span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-                  {line.deliverableResults.map(dr => (
+                <DeliverablesSection
+                  results={line.deliverableResults}
+                  renderItem={dr =>
                     dr.type === 'citation_master'
                       ? <CitationMasterView key={dr.id} deliverable={dr} />
-                      : CONTENT_TYPES.includes(dr.type)
-                        ? <ContentMasterView key={dr.id} deliverable={dr} business={business} />
-                        : <DeliverableView key={dr.id} deliverable={dr} />
-                  ))}
-                </div>
+                      : GRID_TYPES.includes(dr.type)
+                        ? <LocalGridView key={dr.id} deliverable={dr}
+                            variant={dr.type === 'audit_heatmap' ? 'heatmap' : 'local_pack'} />
+                        : CONTENT_TYPES.includes(dr.type)
+                          ? <ContentMasterView key={dr.id} deliverable={dr} business={business} />
+                          : <DeliverableView key={dr.id} deliverable={dr} />
+                  }
+                />
               </div>
             )}
 
@@ -429,6 +453,33 @@ export function ClientOrderDetailPage() {
                   <p className="text-xs text-text-muted mt-1">
                     Puedes buscar otra agencia en el <a href="/servicios" className="text-primary hover:underline">catálogo de servicios</a>.
                   </p>
+                </div>
+              </div>
+            )}
+
+            {/* Delivered — accept delivery banner */}
+            {line.status === 'delivered' && (
+              <div className="px-5 py-5 border-b border-border-subtle bg-gradient-to-r from-verified-green/5 to-tertiary/5">
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-verified-green/10 flex items-center justify-center shrink-0">
+                    <Package className="w-5 h-5 text-verified-green" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm font-semibold text-verified-green">¡La agencia ha entregado el trabajo!</p>
+                    <p className="text-xs text-text-muted mt-0.5">
+                      Revisa los entregables arriba y, si todo está correcto, acepta la entrega para completar el pedido y dejar tu reseña.
+                    </p>
+                    <button
+                      onClick={() => acceptDelivery(line.id)}
+                      disabled={accepting === line.id}
+                      className="mt-3 inline-flex items-center gap-2 bg-verified-green text-white text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-verified-green/90 disabled:opacity-60 transition-all shadow-sm hover:shadow-md"
+                    >
+                      {accepting === line.id
+                        ? <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />
+                        : <ThumbsUp className="w-4 h-4" />}
+                      Aceptar entrega
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
@@ -475,24 +526,9 @@ export function ClientOrderDetailPage() {
                 </div>
               )}
 
-              {/* Send message */}
-              <div className="flex gap-2 mt-3">
-                <input
-                  value={messages[line.id] || ''}
-                  onChange={e => setMessages(p => ({ ...p, [line.id]: e.target.value }))}
-                  onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(line.id); } }}
-                  placeholder="Escribe un mensaje a la agencia..."
-                  className="flex-1 text-sm border border-border-subtle rounded-lg px-3.5 py-2 bg-surface focus:outline-none focus:ring-2 focus:ring-primary/40"
-                />
-                <button
-                  onClick={() => sendMessage(line.id)}
-                  disabled={!messages[line.id]?.trim() || sending === line.id}
-                  className="bg-primary text-on-primary p-2 rounded-lg hover:bg-primary-container disabled:opacity-40 transition-colors"
-                >
-                  {sending === line.id
-                    ? <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-on-primary block" />
-                    : <Send className="w-4 h-4" />}
-                </button>
+              {/* Chat - Mensajería Interna */}
+              <div className="mt-8">
+                <ChatBox lineId={line.id} />
               </div>
             </div>
 

@@ -17,6 +17,7 @@ const common_1 = require("@nestjs/common");
 const auth_service_1 = require("./auth.service");
 const auth_dto_1 = require("./auth.dto");
 const jwt_auth_guard_1 = require("../../common/jwt-auth.guard");
+const auth_dto_2 = require("./auth.dto");
 let AuthController = class AuthController {
     authService;
     constructor(authService) {
@@ -39,6 +40,12 @@ let AuthController = class AuthController {
     }
     updatePassword(req, dto) {
         return this.authService.updatePassword(req.user.id, dto.currentPassword, dto.newPassword);
+    }
+    requestPasswordReset(dto) {
+        return this.authService.requestPasswordReset(dto.email);
+    }
+    resetPassword(dto) {
+        return this.authService.resetPassword(dto.token, dto.newPassword);
     }
 };
 exports.AuthController = AuthController;
@@ -89,6 +96,20 @@ __decorate([
     __metadata("design:paramtypes", [Object, auth_dto_1.UpdatePasswordDto]),
     __metadata("design:returntype", void 0)
 ], AuthController.prototype, "updatePassword", null);
+__decorate([
+    (0, common_1.Post)('forgot-password'),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [auth_dto_2.RequestPasswordResetDto]),
+    __metadata("design:returntype", void 0)
+], AuthController.prototype, "requestPasswordReset", null);
+__decorate([
+    (0, common_1.Post)('reset-password'),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [auth_dto_2.ResetPasswordDto]),
+    __metadata("design:returntype", void 0)
+], AuthController.prototype, "resetPassword", null);
 exports.AuthController = AuthController = __decorate([
     (0, common_1.Controller)('auth'),
     __metadata("design:paramtypes", [auth_service_1.AuthService])

@@ -1,5 +1,6 @@
 import { AuthService } from './auth.service';
 import { LoginDto, RegisterClientDto, RegisterAgencyDto, UpdateMeDto, UpdatePasswordDto } from './auth.dto';
+import { RequestPasswordResetDto, ResetPasswordDto } from './auth.dto';
 export declare class AuthController {
     private readonly authService;
     constructor(authService: AuthService);
@@ -47,5 +48,13 @@ export declare class AuthController {
     }>;
     updatePassword(req: any, dto: UpdatePasswordDto): Promise<{
         success: boolean;
+    }>;
+    requestPasswordReset(dto: RequestPasswordResetDto): Promise<{
+        success: boolean;
+        message: string;
+    }>;
+    resetPassword(dto: ResetPasswordDto): Promise<{
+        success: boolean;
+        message: string;
     }>;
 }
