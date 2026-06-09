@@ -53,7 +53,7 @@ export function SeoAuditLeadSection() {
 
   if (submitted) {
     return (
-      <section className="py-16 bg-gradient-to-br from-verified-green/5 to-tertiary/5" id="seo-audit-lead">
+      <section className="py-12 bg-gradient-to-br from-verified-green/5 to-tertiary/5" id="seo-audit-lead">
         <div className="container mx-auto px-4 text-center">
           <div className="mx-auto max-w-lg">
             <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-verified-green/10">
@@ -71,10 +71,10 @@ export function SeoAuditLeadSection() {
   }
 
   return (
-    <section className="py-16 bg-gradient-to-br from-primary/5 via-surface-container-lowest to-tertiary/5" id="seo-audit-lead">
+    <section className="py-12 bg-gradient-to-br from-primary/5 via-surface-container-lowest to-tertiary/5" id="seo-audit-lead">
       <div className="container mx-auto px-4">
         <div className="mx-auto max-w-4xl">
-          <div className="flex flex-col lg:flex-row gap-12 items-center">
+          <div className="flex flex-col lg:flex-row gap-8 items-center">
             {/* Left: Copy */}
             <div className="flex-1 text-center lg:text-left">
               <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary mb-4">

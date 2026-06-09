@@ -1,9 +1,11 @@
-import { ShoppingCart, Clock, RefreshCw, CheckCircle } from "lucide-react"
+import { ShoppingCart, Clock, RefreshCw, CheckCircle, Scale } from "lucide-react"
+import { Link } from "react-router-dom"
 import { Card, CardContent } from "../ui/Card"
 import { Badge } from "../ui/Badge"
 import { Button } from "../ui/Button"
 import { Rating } from "../ui/Rating"
 import { useCart } from "../../context/CartContext"
+import { useCompare } from "../../context/CompareContext"
 import type { PopularService } from "../../lib/api"
 
 interface ServiceCardProps {
@@ -12,6 +14,8 @@ interface ServiceCardProps {
 
 export function ServiceCard({ service }: ServiceCardProps) {
   const { addToCart } = useCart()
+  const { toggle: toggleCompare, has } = useCompare()
+  const inCompare = has('services', service.slug)
 
   const handleAddToCart = () => {
     addToCart({
@@ -24,25 +28,38 @@ export function ServiceCard({ service }: ServiceCardProps) {
   }
 
   return (
-    <Card className="group flex flex-col overflow-hidden transition-all hover:shadow-md hover:border-primary/30" id={`service-card-${service.id}`}>
+    <Card className="group flex flex-col overflow-hidden hover-lift hover:border-primary/30 relative" id={`service-card-${service.id}`}>
       <CardContent className="flex flex-1 flex-col p-6">
         {/* Header */}
-        <div className="flex items-start justify-between mb-3">
+        <div className="flex items-start justify-between mb-3 gap-2">
           <Badge variant="outline" className="text-xs font-normal">
             {service.template.category.name}
           </Badge>
-          {service.isRecurring && (
-            <Badge variant="default" className="text-xs bg-tertiary/10 text-tertiary border-0">
-              <RefreshCw className="mr-1 h-3 w-3" />
-              Suscripción
-            </Badge>
-          )}
+          <div className="flex items-center gap-1.5 shrink-0">
+            {service.isRecurring && (
+              <Badge variant="default" className="text-xs bg-tertiary/10 text-tertiary border-0">
+                <RefreshCw className="mr-1 h-3 w-3" />
+                Sub.
+              </Badge>
+            )}
+            <button
+              onClick={() => toggleCompare('services', service.slug)}
+              title={inCompare ? 'Quitar de comparar' : 'Agregar a comparar'}
+              className={`p-1.5 rounded-lg border transition-all hover:scale-110 active:scale-95 ${
+                inCompare
+                  ? 'bg-primary text-on-primary border-primary animate-pulse-glow'
+                  : 'bg-surface-container-lowest text-text-muted border-border-subtle hover:text-primary hover:border-primary/30'
+              }`}>
+              <Scale className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
 
         {/* Title & Agency */}
-        <h3 className="text-lg font-bold text-on-surface leading-tight mb-1 group-hover:text-primary transition-colors">
-          {service.title}
-        </h3>
+        <Link to={`/servicios/${service.slug}`}
+          className="text-lg font-bold text-on-surface leading-tight mb-1 group-hover:text-primary transition-colors">
+          <h3>{service.title}</h3>
+        </Link>
         <div className="flex items-center gap-2 mb-3">
           <span className="text-sm text-text-muted">{service.agencyProfile.agencyName}</span>
           <Rating value={Number(service.agencyProfile.ratingAverage)} showText={false} className="scale-75 origin-left" />
@@ -80,10 +97,10 @@ export function ServiceCard({ service }: ServiceCardProps) {
           </div>
           <Button
             size="sm"
-            className="bg-primary hover:bg-primary-container text-on-primary shadow-sm"
+            className="bg-primary hover:bg-primary-container text-on-primary shadow-sm transition-all hover:scale-105 active:scale-95 group/btn"
             onClick={handleAddToCart}
           >
-            <ShoppingCart className="mr-1.5 h-4 w-4" />
+            <ShoppingCart className="mr-1.5 h-4 w-4 transition-transform group-hover/btn:rotate-12" />
             Agregar
           </Button>
         </div>

@@ -19,7 +19,7 @@ export function AgencyCtaSection() {
   const navigate = useNavigate()
 
   return (
-    <section className="py-20 bg-gradient-to-br from-on-surface via-inverse-surface to-on-surface text-inverse-on-surface" id="agency-cta">
+    <section className="py-14 bg-gradient-to-br from-on-surface via-inverse-surface to-on-surface text-inverse-on-surface" id="agency-cta">
       <div className="container mx-auto px-4">
         <div className="mx-auto max-w-5xl flex flex-col lg:flex-row items-center gap-12">
           {/* Left: Copy */}

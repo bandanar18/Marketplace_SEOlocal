@@ -51,7 +51,7 @@ export function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full border-b border-border-subtle bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/60">
+      <header className="sticky top-0 z-50 w-full border-b border-border-subtle/70 bg-surface/70 backdrop-blur-xl supports-[backdrop-filter]:bg-surface/55 transition-shadow">
         <div className="container mx-auto flex h-16 items-center justify-between px-4">
           {/* Left: Logo + Search */}
           <div className="flex items-center gap-6">

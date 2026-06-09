@@ -2,14 +2,12 @@ import { useHomeData } from "../hooks/useHomeData"
 import { TopPromoBar } from "../components/home/TopPromoBar"
 import { HeroSearch } from "../components/home/HeroSearch"
 import { CategoryRibbon } from "../components/home/CategoryRibbon"
-import { FeaturedAgenciesSection } from "../components/home/FeaturedAgenciesSection"
-import { PopularServicesSection } from "../components/home/PopularServicesSection"
+import { AgenciesServicesTabs } from "../components/home/AgenciesServicesTabs"
+import { BentoFeatures } from "../components/home/BentoFeatures"
 import { PromotionsSection } from "../components/home/PromotionsSection"
+import { ExploreSection } from "../components/home/ExploreSection"
 import { SeoAuditLeadSection } from "../components/home/SeoAuditLeadSection"
-import { AgenciesByCitySection } from "../components/home/AgenciesByCitySection"
-import { AgenciesByIndustrySection } from "../components/home/AgenciesByIndustrySection"
-import { ReviewsSection } from "../components/home/ReviewsSection"
-import { SeoBlogSection } from "../components/home/SeoBlogSection"
+import { InsightsTabs } from "../components/home/InsightsTabs"
 import { AgencyCtaSection } from "../components/home/AgencyCtaSection"
 
 export function HomePage() {
@@ -17,46 +15,40 @@ export function HomePage() {
 
   return (
     <div className="flex flex-col">
-      {/* Cintillo informativo */}
+      {/* 1. Banner promo (40px) */}
       {data?.banners && <TopPromoBar banners={data.banners} />}
 
-      {/* Hero con buscador */}
+      {/* 2. Hero compacto con KPIs (~360px) */}
       <HeroSearch />
 
-      {/* Cintillo de categorías */}
+      {/* 3. Cintillo de categorías */}
       {data?.categories && <CategoryRibbon categories={data.categories} />}
 
-      {/* Agencias destacadas */}
-      <FeaturedAgenciesSection
-        agencies={data?.featuredAgencies || []}
-        loading={loading}
-      />
+      {/* 4. Bento Box — features destacadas */}
+      <BentoFeatures />
 
-      {/* Servicios populares */}
-      <PopularServicesSection
+      {/* 5. Tabs Agencias / Servicios (con botón Comparar) */}
+      <AgenciesServicesTabs
+        agencies={data?.featuredAgencies || []}
         services={data?.popularServices || []}
         loading={loading}
       />
 
-      {/* Promociones */}
+      {/* 5. Promociones (grid de 4 cols) */}
       {data?.promotions && <PromotionsSection promotions={data.promotions} />}
 
-      {/* Auditoría SEO Local */}
+      {/* 6. Explorar por Ciudad / Industria (lado a lado) */}
+      {(data?.cities || data?.industries) && (
+        <ExploreSection cities={data?.cities ?? []} industries={data?.industries ?? []} />
+      )}
+
+      {/* 7. CTA auditoría */}
       <SeoAuditLeadSection />
 
-      {/* Agencias por ciudad */}
-      {data?.cities && <AgenciesByCitySection cities={data.cities} />}
+      {/* 8. Insights — tabs Reseñas / Blog */}
+      <InsightsTabs reviews={data?.reviews ?? []} posts={data?.blogPosts ?? []} />
 
-      {/* Agencias por industria */}
-      {data?.industries && <AgenciesByIndustrySection industries={data.industries} />}
-
-      {/* Reseñas y reputación */}
-      {data?.reviews && <ReviewsSection reviews={data.reviews} />}
-
-      {/* Blog SEO Local */}
-      {data?.blogPosts && <SeoBlogSection posts={data.blogPosts} />}
-
-      {/* CTA para agencias */}
+      {/* 9. CTA para agencias */}
       <AgencyCtaSection />
     </div>
   )

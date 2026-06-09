@@ -30,16 +30,16 @@ export function PromotionsSection({ promotions }: PromotionsSectionProps) {
   if (promotions.length === 0) return null
 
   return (
-    <section className="py-16 bg-bg-surface" id="promotions">
+    <section className="py-12 bg-surface" id="promotions">
       <div className="container mx-auto px-4">
-        <div className="mb-10">
-          <h2 className="text-3xl font-bold text-on-surface">Promociones y Ofertas</h2>
-          <p className="mt-2 text-text-muted">
-            Ofertas especiales, paquetes con descuento y planes destacados para tu negocio.
+        <div className="mb-6">
+          <h2 className="text-2xl font-bold text-on-surface">Promociones y ofertas</h2>
+          <p className="text-sm text-text-muted mt-1">
+            Descuentos y paquetes destacados — disponibles por tiempo limitado.
           </p>
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {promotions.map((promo) => {
             const IconComp = TYPE_ICONS[promo.promotionType] || Tag
             const colorClass = TYPE_COLORS[promo.promotionType] || TYPE_COLORS.percentage

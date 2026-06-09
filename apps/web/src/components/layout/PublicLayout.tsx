@@ -1,6 +1,7 @@
 import { Outlet } from "react-router-dom"
 import { Header } from "./Header"
 import { Footer } from "./Footer"
+import { CompareBar } from "../CompareBar"
 
 export function PublicLayout() {
   return (
@@ -10,6 +11,7 @@ export function PublicLayout() {
         <Outlet />
       </main>
       <Footer />
+      <CompareBar />
     </div>
   )
 }

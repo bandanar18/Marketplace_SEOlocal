@@ -1,9 +1,10 @@
-import { MapPin, CheckCircle } from "lucide-react"
+import { MapPin, CheckCircle, Scale } from "lucide-react"
 import { Link } from "react-router-dom"
 import { Card, CardContent } from "./ui/Card"
 import { Badge } from "./ui/Badge"
 import { Rating } from "./ui/Rating"
 import { Button } from "./ui/Button"
+import { useCompare } from "../context/CompareContext"
 
 export interface AgencyCardProps {
   id: string
@@ -34,13 +35,16 @@ export function AgencyCard({
   isPremium,
   slug,
 }: AgencyCardProps) {
+  const { toggle: toggleCompare, has } = useCompare()
+  const inCompare = !!slug && has('agencies', slug)
   return (
-    <Card className="overflow-hidden transition-all hover:shadow-md">
+    <Card className="overflow-hidden hover-lift group">
       <CardContent className="p-0">
         <div className="flex flex-col sm:flex-row">
           {/* Imagen / Logo Placeholder */}
-          <div className="flex h-48 w-full shrink-0 flex-col items-center justify-center bg-surface-variant sm:h-auto sm:w-48 border-r border-border-subtle">
-            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary/10 text-2xl font-bold text-primary">
+          <div className="flex h-48 w-full shrink-0 flex-col items-center justify-center bg-gradient-to-br from-primary/5 via-surface-variant to-tertiary/5 sm:h-auto sm:w-48 border-r border-border-subtle relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
+            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary/10 text-2xl font-bold text-primary relative transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
               {name.substring(0, 2).toUpperCase()}
             </div>
           </div>
@@ -85,9 +89,16 @@ export function AgencyCard({
                 <span className="text-lg text-on-surface">${priceFrom}/mes</span>
               </div>
               <div className="mt-4 flex w-full space-x-3 sm:mt-0 sm:w-auto">
-                <Button variant="outline" className="w-full sm:w-auto">
-                  Cotizar
-                </Button>
+                {slug && (
+                  <Button
+                    variant="outline"
+                    onClick={() => toggleCompare('agencies', slug)}
+                    title={inCompare ? 'Quitar de comparar' : 'Agregar a comparar'}
+                    className={`w-full sm:w-auto ${inCompare ? 'border-primary text-primary bg-primary/5' : ''}`}>
+                    <Scale className="mr-1.5 h-4 w-4" />
+                    {inCompare ? 'En comparar' : 'Comparar'}
+                  </Button>
+                )}
                 {slug ? (
                   <Link to={`/agencias/${slug}`} className="w-full sm:w-auto">
                     <Button className="w-full">

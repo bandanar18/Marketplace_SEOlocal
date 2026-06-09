@@ -20,6 +20,9 @@ import { RegisterClientPage } from "./pages/RegisterClientPage"
 import { RegisterAgencyPage } from "./pages/RegisterAgencyPage"
 import { CartProvider } from "./context/CartContext"
 import { AuthProvider } from "./context/AuthContext"
+import { CompareProvider } from "./context/CompareContext"
+import { CompareAgenciesPage } from "./pages/CompareAgenciesPage"
+import { CompareServicesPage } from "./pages/CompareServicesPage"
 import { ProtectedRoute } from "./components/layout/ProtectedRoute"
 
 // Dashboard Layouts
@@ -58,6 +61,7 @@ function App() {
   return (
     <AuthProvider>
       <CartProvider>
+        <CompareProvider>
         <BrowserRouter>
           <Routes>
             {/* Public Routes */}
@@ -76,6 +80,8 @@ function App() {
               <Route path="industrias/:slug" element={<RedirectToServices />} />
               <Route path="blog" element={<BlogPage />} />
               <Route path="blog/:slug" element={<BlogPostPage />} />
+              <Route path="comparar/agencias" element={<CompareAgenciesPage />} />
+              <Route path="comparar/servicios" element={<CompareServicesPage />} />
             </Route>
 
             {/* Auth Routes (no layout) */}
@@ -141,6 +147,7 @@ function App() {
             </Route>
           </Routes>
         </BrowserRouter>
+        </CompareProvider>
       </CartProvider>
     </AuthProvider>
   )
